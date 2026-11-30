@@ -56,8 +56,10 @@ node_modules/, vendor/   Dependencies — never edit directly
   `composer.json` plus the lockfile, or in the source files
   ([setup](docs/development/setup.md),
   [development architecture](docs/architecture/development.md)).
-- **WSL rule**: the repository lives in the WSL filesystem; use Git, Node.js,
-  npm and Docker only from WSL and without `sudo` — never Windows tools
+- **Development host rule**: the repository lives in the Linux filesystem of
+  the development host — WSL 2 on Windows, or Ubuntu/Debian (local or remote
+  via SSH); use Git, Node.js, npm and Docker only on that host and without
+  `sudo` — never Windows tools or tools on the local machine of a remote setup
   ([docs/development/setup.md](docs/development/setup.md)).
 - **No changes without tests**: existing tests must stay green; new features and
   bugfixes come with test coverage. Layers in the
@@ -88,7 +90,7 @@ node_modules/, vendor/   Dependencies — never edit directly
 | Task | Command |
 | --- | --- |
 | Install dependencies | `npm ci` && `npm run composer:install` |
-| Start dev site | `npm run env:start` (then http://localhost:8888, login `admin` / `password`) |
+| Start dev site | `npm run env:start` (then http://localhost:8888, login `admin` / `password`; on a remote host via SSH port forwarding) |
 | Format/lint checks | `npm run format:check`, `npm run lint:js`, `npm run lint:css`, `npm run lint:php` |
 | Unit tests | `npm run test:php`, `npm run test:js` |
 | Docs, version and CI contract checks | `npm run check:docs`, `npm run check:versions`, `npm run test:ci` |
@@ -97,7 +99,7 @@ node_modules/, vendor/   Dependencies — never edit directly
 | Production build | `npm run build` |
 | Browser tests | `npm run test:browser` (or `test:responsive`, `test:accessibility`) |
 
-All commands run in WSL. CI: `.github/workflows/ci.yml` on every PR and push to
+All commands run on the development host (WSL or Ubuntu/Debian). CI: `.github/workflows/ci.yml` on every PR and push to
 `main` (change classes `docs-only` / `metadata` / `full`; the required check is
 the **CI gate** job — see [docs/operations/ci.md](docs/operations/ci.md)).
 Releases: a `v*` tag triggers `release.yml`
