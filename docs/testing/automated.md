@@ -62,17 +62,19 @@ block deliberately stays on API version 2 until
 version 3. Other warnings or errors require investigation.
 
 The integration site uses the configured WordPress and PHP test versions: the
-declared WordPress minimum with a newer PHP version. CI separately exercises the
-configured PHP compatibility boundaries.
+current WordPress release declared as `Tested up to` in `readme.txt`, with a
+maintained PHP version. `npm run check:docs` fails when the integration version
+and `Tested up to` differ. CI separately exercises the configured PHP
+compatibility boundaries.
 
 The minimum-platform lane (`npm run test:minimum`, CI job **WordPress minimum
-integration**, also part of the release workflow) runs
-`tests/e2e/wordpress.pw.js` against the declared WordPress and PHP minimums from
+integration**, also part of the release workflow) runs Plugin Check and all
+Playwright suites against the declared WordPress and PHP minimums from
 `.wp-env.minimum.json`. The script fails when the running site reports other
 versions, and `npm run check:docs` fails when the configuration drifts from the
-declared minimums. The lane covers editor script loading, block registration,
-attribute persistence and the frontend privacy gate on the minimum platform. It
-does not run Plugin Check, the responsive or accessibility suites, or the
-editor preview and availability check, which remain covered on the integration
-version only. Concrete values and their sources are in the
+declared minimums. Every WordPress browser suite and Plugin Check therefore runs
+on both ends of the supported range: the declared minimum and the current
+release. The source gate (`npm run check`) and the Vitest Browser Mode
+component tests do not depend on the WordPress version and run once, in the
+complete gate. Concrete values and their sources are in the
 [version matrix](../development/versions.md).
