@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # Minimum-platform integration lane: runs the WordPress E2E suite against the
-# declared WordPress and PHP minimums from .wp-env.minimum.json. Plugin Check is
-# not part of this lane because it requires a newer WordPress installation.
+# declared WordPress and PHP minimums from .wp-env.minimum.json. Plugin Check and
+# the other browser suites run in the complete gate (scripts/local-tests.sh).
 # After a successful run the environment is stopped; after a failure it is left
 # running for inspection. Set YTPP_KEEP_WP_ENV=1 to keep it running after
 # success as well.

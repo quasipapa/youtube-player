@@ -61,9 +61,9 @@ block deliberately stays on API version 2 until
 [issue #133](https://github.com/quasipapa/youtube-player/issues/133) decides on
 version 3. Other warnings or errors require investigation.
 
-The integration site uses the configured WordPress and PHP test versions because
-Plugin Check requires a newer WordPress installation than the declared minimum.
-CI separately exercises the configured PHP compatibility boundaries.
+The integration site uses the configured WordPress and PHP test versions: the
+declared WordPress minimum with a newer PHP version. CI separately exercises the
+configured PHP compatibility boundaries.
 
 The minimum-platform lane (`npm run test:minimum`, CI job **WordPress minimum
 integration**, also part of the release workflow) runs
