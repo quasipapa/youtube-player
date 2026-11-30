@@ -275,15 +275,16 @@ test( 'Versions reject invalid tags and inconsistent project metadata', ( t ) =>
 		mkdirSync( dirname( join( root, name ) ), { recursive: true } );
 		writeFileSync( join( root, name ), readFileSync( name ) );
 	}
-	assert.doesNotThrow( () => checkVersions( root, 'v0.1.0' ) );
+	// Derive the current version so that a release bump does not edit this test.
+	const { version } = JSON.parse( readFileSync( 'package.json', 'utf8' ) );
+	assert.doesNotThrow( () => checkVersions( root, `v${ version }` ) );
 	for ( const tag of [ 'v9.9.9', 'v0.1', '' ] )
 		assert.throws( () => checkVersions( root, tag ) );
+	const readme = readFileSync( 'readme.txt', 'utf8' );
+	assert.ok( readme.includes( `Stable tag: ${ version }` ) );
 	writeFileSync(
 		join( root, 'readme.txt' ),
-		readFileSync( 'readme.txt', 'utf8' ).replace(
-			'Stable tag: 0.1.0',
-			'Stable tag: 9.9.9'
-		)
+		readme.replace( `Stable tag: ${ version }`, 'Stable tag: 9.9.9' )
 	);
 	assert.throws( () => checkVersions( root ), /Version mismatch/ );
 } );

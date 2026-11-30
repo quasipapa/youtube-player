@@ -1,6 +1,6 @@
 {
 	"name": "yt-playlist-player",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "A privacy-aware Gutenberg block for navigating a YouTube playlist.",
 	"private": true,
 	"license": "GPL-2.0-or-later",
