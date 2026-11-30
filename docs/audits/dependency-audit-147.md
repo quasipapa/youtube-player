@@ -17,7 +17,8 @@ audit a prerequisite for release v0.2.0
 The issue required each alert open at work start to be fixed, or dismissed with
 a GitHub reason, a written rationale and a revisit criterion. The plugin
 runtime and the release ZIP must not change, and every remaining `overrides`
-entry needs a removal criterion.
+entry needs a removal criterion. The work was delivered by
+[pull request #150](https://github.com/quasipapa/youtube-player/pull/150).
 
 The audit was performed on branch `feature/dependency-audit-147`, based on
 `main` at commit `7b9b39d`, after a clean `npm ci` on an Ubuntu development
