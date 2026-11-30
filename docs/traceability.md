@@ -31,6 +31,10 @@ coverage from [IDEA-004](ideas.md#idea-004) is delivered by
 [issue #115](https://github.com/quasipapa/youtube-player/issues/115); its
 finding [issue #132](https://github.com/quasipapa/youtube-player/issues/132) is
 decided in [ADR 0009](architecture/decisions/0009-wordpress-6-6-minimum.md).
+Both ship in the planned release 0.2.0
+([milestone](https://github.com/quasipapa/youtube-player/milestone/9),
+[issue #134](https://github.com/quasipapa/youtube-player/issues/134)), together
+with the [dependency audit for issue #147](audits/dependency-audit-147.md).
 The decision on Block API version 3, [IDEA-005](ideas.md#idea-005), is open in
 [issue #133](https://github.com/quasipapa/youtube-player/issues/133).
 

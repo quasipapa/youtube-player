@@ -17,7 +17,7 @@ final class Test_Plugin_Metadata extends TestCase {
 	 * @return void
 	 */
 	public function test_plugin_defines_runtime_constants(): void {
-		$this->assertSame( '0.1.0', YTPP_VERSION );
+		$this->assertSame( '0.2.0', YTPP_VERSION );
 		$this->assertSame(
 			'https://example.test/wp-content/plugins/yt-playlist-player/',
 			YTPP_PLUGIN_URL

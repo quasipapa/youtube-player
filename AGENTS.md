@@ -8,7 +8,7 @@
 
 ## Project
 
-WordPress plugin **YouTube Playlist Player** (v0.1.0, alpha): a Gutenberg block
+WordPress plugin **YouTube Playlist Player** (pre-1.0 alpha): a Gutenberg block
 `yt-playlist-player/player` for navigating a YouTube playlist. The block is
 dynamically rendered via `src/render.php`; YouTube is contacted only after the
 consent gate is accepted.

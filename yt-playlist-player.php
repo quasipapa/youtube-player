@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       YouTube Playlist Player
  * Description:       Adds an enhanced navigation interface to embedded YouTube playlists.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.6
  * Requires PHP:      8.0
  * Author:            quasipapa
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 define(
 	'YTPP_VERSION',
-	'0.1.0'
+	'0.2.0'
 );
 
 define(
