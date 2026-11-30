@@ -103,6 +103,7 @@ sequenceDiagram
         Build->>Stage: Copy runtime allowlist
         Stage->>Package: Deterministic ZIP + checksum
         Release->>Package: Verify checksum and contents
+        Release->>Release: Derive release type from tag (0.x = pre-release)
         Release->>GitHubOutput: Publish release notes, ZIP and checksum
     end
 ```
@@ -112,7 +113,8 @@ quality gates install from those locks.
 
 The CI artifact is short-lived and available only after all independent jobs
 pass. A tag build repeats the complete gate. It then verifies version agreement
-and publishes the deterministic release package.
+and publishes the deterministic release package. Tags of 0.x versions are
+published as GitHub pre-releases.
 
 | Generated artifact | Producer | Consumer or lifetime |
 | --- | --- | --- |

@@ -72,7 +72,14 @@ generated artifacts is shown in the
 
 The single job has `contents: write`; the workflow default remains
 `contents: read`. Its outputs are a GitHub Release with generated notes,
-`yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`. Concurrency is per
+`yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`.
+
+The release type follows the major version. A `v0.*` tag marks an alpha
+release and is published as a GitHub pre-release. It therefore never becomes
+the repository's "Latest" release. Any other tag is published as a regular
+release.
+The step "Determine release type" applies this rule and also runs in a dry run,
+whose log shows `prerelease=true` or `prerelease=false` for the requested tag. Concurrency is per
 tag and is not cancelled in progress. Any failed test, version, checksum or
 content check prevents publication.
 
@@ -81,7 +88,7 @@ branch with the `release_tag` input matching the intended version. This repeats
 the complete gate, tag/version agreement and package checks. The publication
 step only runs for a push to a `v*` tag. The existing registered Release workflow
 can be dispatched on the candidate branch with `gh workflow run release.yml
---ref BRANCH -f release_tag=v0.1.0`. Do not create a release tag for a CI probe.
+--ref BRANCH -f release_tag=v0.2.0`. Do not create a release tag for a CI probe.
 
 The repository's workflow permissions must allow the release job's
 `contents: write` token permission. The tag is the explicit release approval;
