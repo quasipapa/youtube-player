@@ -128,12 +128,13 @@ Expected result:
   reports the declared WordPress and PHP minimums; any other version fails the
   lane
 - Plugin Check accepts the staged production files on that site
-- all Playwright suites pass against that site
+- `tests/e2e/wordpress.pw.js` passes against that site
 - any temporary Playwright container created by the script is removed on exit
 - the minimum environment is stopped; its stored site data is retained
 
-The complete gate runs the same Plugin Check and Playwright suites on the
-current WordPress release. As with the complete gate, a failed run leaves the
+The complete gate runs the same two WordPress-dependent checks on the current
+WordPress release, plus the WordPress-independent responsive and accessibility
+suites. As with the complete gate, a failed run leaves the
 environment running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
 keeps it running after success. Stop it with `npm run env:minimum:stop`.
 

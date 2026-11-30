@@ -68,13 +68,17 @@ and `Tested up to` differ. CI separately exercises the configured PHP
 compatibility boundaries.
 
 The minimum-platform lane (`npm run test:minimum`, CI job **WordPress minimum
-integration**, also part of the release workflow) runs Plugin Check and all
-Playwright suites against the declared WordPress and PHP minimums from
+integration**, also part of the release workflow) runs Plugin Check and
+`tests/e2e/wordpress.pw.js` against the declared WordPress and PHP minimums from
 `.wp-env.minimum.json`. The script fails when the running site reports other
 versions, and `npm run check:docs` fails when the configuration drifts from the
-declared minimums. Every WordPress browser suite and Plugin Check therefore runs
-on both ends of the supported range: the declared minimum and the current
-release. The source gate (`npm run check`) and the Vitest Browser Mode
-component tests do not depend on the WordPress version and run once, in the
-complete gate. Concrete values and their sources are in the
+declared minimums.
+
+Plugin Check and the WordPress E2E suite are the only browser-level checks that
+depend on the WordPress version. They therefore run at both ends of the
+supported range: on the declared minimum and on the current release. The
+responsive and accessibility suites render `src/render.php` with the PHP of the
+pinned Composer image and the unit-test stubs, without WordPress. The source
+gate and the Vitest Browser Mode component tests also do not use WordPress.
+These checks run once, in the complete gate. Concrete values and their sources are in the
 [version matrix](../development/versions.md).

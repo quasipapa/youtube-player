@@ -10,7 +10,7 @@ manual layer for external services and human perception.
 | Vitest jsdom project | unit tests with DOM doubles, fake timers and module resets | `npm run test:js` |
 | Vitest Browser Mode | isolated React component tests in real Chromium | `npm run test:js:browser` |
 | WordPress integration | registration, persistence and public privacy gate on the current WordPress release | `npm run test:local` |
-| WordPress minimum integration | Plugin Check and all Playwright suites on the declared WordPress/PHP minimum | `npm run test:minimum` |
+| WordPress minimum integration | Plugin Check and WordPress E2E (editor script loading, registration, persistence, privacy gate) on the declared WordPress/PHP minimum | `npm run test:minimum` |
 | Plugin Check | production package policy checks | `npm run test:plugin-check` |
 | Playwright | WordPress E2E, responsive and accessibility behavior | `npm run test:browser` |
 | Manual acceptance | real YouTube, screen reader, themes and site consent manager | [manual checklist](manual-acceptance.md) |

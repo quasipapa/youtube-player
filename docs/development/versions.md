@@ -17,8 +17,8 @@ sources and against technical references that must remain synchronized.
 | Daily PHP | `8.3` | Local manual development | `.wp-env.json` |
 | Integration WordPress | `7.1` | Isolated WordPress, browser and Plugin Check tests on the current release | `.wp-env.test.json`; must equal `Tested up to` in `readme.txt` |
 | Integration PHP | `8.3` | Isolated WordPress, browser and Plugin Check tests | `.wp-env.test.json` |
-| Minimum integration WordPress | `6.6` | Plugin Check and all Playwright suites against the declared minimum | `.wp-env.minimum.json`; must equal the supported WordPress minimum |
-| Minimum integration PHP | `8.0` | Plugin Check and all Playwright suites against the declared minimum | `.wp-env.minimum.json`; must equal the supported PHP minimum |
+| Minimum integration WordPress | `6.6` | Plugin Check and WordPress E2E against the declared minimum | `.wp-env.minimum.json`; must equal the supported WordPress minimum |
+| Minimum integration PHP | `8.0` | Plugin Check and WordPress E2E against the declared minimum | `.wp-env.minimum.json`; must equal the supported PHP minimum |
 | CI PHP matrix | `8.0, 8.3` | PHP lint and unit jobs | `.github/workflows/ci.yml` |
 | GitHub runner | `ubuntu-24.04` | CI and release jobs | GitHub workflow `runs-on` values |
 

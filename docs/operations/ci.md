@@ -71,7 +71,7 @@ The following jobs run for `full`:
 - **WordPress integration, E2E and Plugin Check** runs `npm run test:local` on
   the current WordPress release from `.wp-env.test.json`.
 - **WordPress minimum integration** runs `npm run test:minimum`: Plugin Check
-  and all Playwright suites against the declared WordPress and PHP minimums
+  and the WordPress E2E suite against the declared WordPress and PHP minimums
   from `.wp-env.minimum.json`.
 - **Upload CI plugin artifact** depends on the documentation and full source jobs. It receives
   `actions: write`, builds runtime assets, stages the runtime allowlist, creates
