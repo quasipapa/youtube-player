@@ -1,35 +1,66 @@
 #!/bin/sh
 
+# Complete local quality gate: isolated WordPress environment, source gate,
+# Plugin Check and all Playwright suites. After a successful run the WordPress
+# test environment is stopped; after a failure it is left running for
+# inspection. Set YTPP_KEEP_WP_ENV=1 to keep it running after success as well.
+
 set -eu
 
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 container_name="ytpp-playwright-local-$$"
-
-# Keep wp-env's generated Docker configuration inside the project when the
-# quality gate runs in a restricted or disposable WSL environment.
-export WP_ENV_HOME="${WP_ENV_HOME:-$project_root/.wp-env-home}"
+base_url=http://localhost:8889
+environment_started=0
+playwright_started=0
 
 cd "$project_root"
 
 . "$project_root/scripts/playwright-server.sh"
 
+finish() {
+	status=$?
+	if [ "$playwright_started" = 1 ]; then
+		stop_playwright_server "$container_name"
+	fi
+	if [ "$status" -ne 0 ] && [ "$environment_started" = 1 ]; then
+		printf '%s\n' "The WordPress test environment at $base_url is left running for inspection. Stop it with: npm run env:test:stop" >&2
+	fi
+	exit "$status"
+}
+
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+stop_environment() {
+	if [ "${YTPP_KEEP_WP_ENV:-0}" = 1 ]; then
+		printf '%s\n' "YTPP_KEEP_WP_ENV=1: the WordPress test environment keeps running at $base_url. Stop it with: npm run env:test:stop"
+	else
+		npm run env:test:stop
+	fi
+}
+
 npm run composer:install
+environment_started=1
 npm run env:test:start
 YTPP_WP_ENV_CONFIG=.wp-env.test.json npm run check
 npm run test:plugin-check
 
 if [ -n "${PW_TEST_CONNECT_WS_ENDPOINT:-}" ]; then
-	WP_E2E_BASE_URL="${WP_E2E_BASE_URL:-http://localhost:8889}" npm run test:browser
+	WP_E2E_BASE_URL="${WP_E2E_BASE_URL:-$base_url}" npm run test:browser
 	PW_TEST_CONNECT_WS_ENDPOINT="$PW_TEST_CONNECT_WS_ENDPOINT" npm run test:js:browser
+	stop_environment
 	exit 0
 fi
 
-trap 'stop_playwright_server "$container_name"' EXIT HUP INT TERM
-
+playwright_started=1
 start_playwright_server "$container_name" 9323
 
-WP_E2E_BASE_URL=http://localhost:8889 \
+WP_E2E_BASE_URL="$base_url" \
 	PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:9323/ \
 	npm run test:browser
 
 PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:9323/ npm run test:js:browser
+
+stop_environment

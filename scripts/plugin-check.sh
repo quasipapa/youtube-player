@@ -18,7 +18,7 @@ cp -R "$project_root/build" "$plugin_dir/"
 cp -R "$project_root/includes" "$plugin_dir/"
 cp -R "$project_root/languages" "$plugin_dir/"
 
-"$project_root/node_modules/.bin/wp-env" run --config="$project_root/.wp-env.test.json" cli -- \
+sh "$project_root/scripts/wp-env.sh" run --config="$project_root/.wp-env.test.json" cli -- \
 	wp plugin check wp-content/plugins/yt-playlist-player/.plugin-check/yt-playlist-player \
 	--require=wp-content/plugins/plugin-check/cli.php \
 	--format=strict-table \

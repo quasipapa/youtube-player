@@ -2,27 +2,79 @@
 
 ## Prerequisites
 
-The development environment requires:
+All project commands run on a Linux **development host**. The development host
+is the system that stores the repository and runs Git, Node.js, npm and Docker
+for it. Two kinds of development host are supported:
 
-- WSL, with the repository stored in the WSL filesystem
-- Git available inside WSL
-- Docker Engine and Docker Compose available to the developer inside WSL
+| Development host | Typical use | Docker setup |
+| --- | --- | --- |
+| WSL 2 on Windows | Local Windows workstation | Docker Desktop with WSL integration, or Docker Engine inside the WSL distribution |
+| Ubuntu or Debian | Local Linux workstation, or a remote machine (server, virtual machine or cloud instance) reached over SSH | Docker Engine from Docker's package repository |
+
+Every development host requires:
+
+- the repository stored in the development host's Linux filesystem (in WSL,
+  not under `/mnt/<drive>`)
+- Git installed on the development host
+- Docker Engine and the Docker Compose plugin available to the developer on
+  the development host
 - Node.js and npm meeting the minimums in the
-  [project version matrix](versions.md)
+  [project version matrix](versions.md), installed on the development host
 
 The developer must be able to run both the Docker CLI and Docker Compose from
-the WSL shell. Project commands must not need a `sudo` prefix. Use one of the
-official setup paths:
+a shell on the development host. Project commands must not need a `sudo`
+prefix.
+
+### WSL 2 on Windows
+
+Use one of the official Docker setup paths:
 
 - With Docker Desktop, enable its
   [WSL 2 backend and integration for the development distribution](https://docs.docker.com/desktop/features/wsl/).
-- With Docker Engine inside Linux, follow Docker's
+- With Docker Engine inside the WSL distribution, follow Docker's
   [post-installation steps for non-root access](https://docs.docker.com/engine/install/linux-postinstall/).
+
+Run all project commands in the WSL distribution, never with Windows
+installations of Git, Node.js or npm (see [IDE setup](#ide-setup)).
+
+### Ubuntu or Debian
+
+This path applies to a local Linux workstation and to a remote development
+host. On a remote host, perform every step in an SSH session on that host;
+[remote development](#remote-development) describes the additional steps.
+
+1. Install Docker Engine and the Compose plugin from Docker's package
+   repository, following Docker's guide for
+   [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) or
+   [Debian](https://docs.docker.com/engine/install/debian/).
+2. Follow Docker's
+   [post-installation steps for non-root access](https://docs.docker.com/engine/install/linux-postinstall/).
+   The new `docker` group membership applies to new login sessions only; log
+   out and in again, or open a new SSH session.
+3. Install Node.js and npm meeting the minimums in the
+   [version matrix](versions.md). The `nodejs` packages in the Ubuntu and
+   Debian archives can be older than these minimums; check their version
+   before using them. Otherwise install a release from
+   [nodejs.org](https://nodejs.org/en/download) or through a Node.js version
+   manager. Make sure that login shells, non-interactive SSH commands and IDE
+   remote sessions all resolve the same `node` and `npm` executables.
+4. Install Git, for example with `sudo apt install git`.
+
+Installing system packages needs administrative permission. Project commands
+afterwards do not.
+
+The project does not declare specific Ubuntu or Debian releases. Use a release
+that is still supported by its distribution and by Docker Engine.
+
+### Docker permissions
 
 Membership in the `docker` group grants root-level privileges. Follow Docker's
 security guidance and do not make the Docker socket world-writable.
 
-Verify the prerequisites from the WSL shell:
+### Verify the prerequisites
+
+Verify the prerequisites from a shell on the development host (the WSL shell,
+a local Linux terminal or an SSH session on the remote host):
 
 ```bash
 git --version
@@ -45,7 +97,7 @@ Expected result:
 | `npm --version` | Meets the npm minimum in the [version matrix](versions.md) |
 
 The project does not currently declare a minimum Docker or Git version. Use a
-maintained release compatible with the selected WSL setup.
+maintained release compatible with the selected development host.
 
 ## Project dependencies
 
@@ -124,6 +176,13 @@ required. The locally installed [`@wordpress/env`](https://developer.wordpress.o
 package provisions WordPress, its database and the configured PHP runtime in
 Docker. It also maps this repository into the WordPress plugin directory.
 
+All `env:*` npm scripts and the quality-gate scripts run `wp-env` through
+`scripts/wp-env.sh`. The wrapper stores the environment state in
+`.wp-env-home/` inside the repository, unless `WP_ENV_HOME` is set. An
+environment provisioned before this wrapper existed lives in `~/.wp-env` and is
+not found by the npm scripts; remove it with `npx wp-env destroy` (without the
+wrapper) if it is no longer needed.
+
 ### Daily development environment
 
 Start the development site:
@@ -184,6 +243,11 @@ npm run env:test:stop
 Expected result: the test containers stop. Their stored site data remains
 available for the next start.
 
+`npm run test:local` and `npm run test:minimum` start their environment
+themselves and stop it again after a successful run. After a failed run the
+environment keeps running for inspection; see the
+[development workflow](workflow.md#quality-gates).
+
 The test environment is newer than the declared WordPress minimum because the
 current Plugin Check integration requires a newer installation. Compatibility
 with the declared PHP minimum is checked statically and in CI. Direct runtime
@@ -195,7 +259,8 @@ coverage of the WordPress minimum remains a documented future idea. The
 Use a normal desktop browser to open the daily development site at
 <http://localhost:8888>. No Playwright installation is required for manual
 testing. Use the local credentials only for these disposable development
-environments.
+environments. On a remote development host, first forward the ports to the
+local machine as described in [remote development](#remote-development).
 
 The isolated site at <http://localhost:8889> can also be opened manually while
 it is running. Reserve it for reproducing the automated environment or
@@ -211,11 +276,12 @@ site and runs Plugin Check plus every Playwright suite.
 By default, the gate starts the Playwright version from the
 [version matrix](versions.md) in the matching official Docker image. It connects
 that browser server to the test site on port 8889. No browser installation is
-required in WSL or on the Windows host. The temporary Playwright container is
-removed when the script exits.
+required on the development host, on the Windows host of a WSL setup, or on the
+local machine of a remote setup. The temporary Playwright container is removed
+when the script exits.
 
-To run Playwright directly in WSL instead, install Chromium and its system
-dependencies:
+To run Playwright directly on the development host instead, install Chromium and
+its system dependencies:
 
 ```bash
 npx playwright install chromium
@@ -224,7 +290,9 @@ npx playwright install-deps chromium
 
 Expected result: the Playwright version installed in `node_modules/` has a
 matching local Chromium executable and the required Linux libraries. The system
-dependency command may request administrative permission.
+dependency command may request administrative permission. It installs packages
+only on Linux distributions that Playwright supports, which include current
+Ubuntu and Debian releases.
 
 Start the isolated WordPress environment and pass its URL when running all
 browser suites locally:
@@ -242,31 +310,98 @@ For an existing remote Playwright server, set `PW_TEST_CONNECT_WS_ENDPOINT`.
 Set `WP_E2E_BASE_URL` as well when the WordPress test site is not available at
 <http://localhost:8889>.
 
+## Remote development
+
+In a remote setup, the development host is an Ubuntu or Debian machine reached
+over SSH. The local machine only runs the SSH client, the IDE front end and a
+desktop browser. Set up the remote host as described under
+[Ubuntu or Debian](#ubuntu-or-debian).
+
+### Repository and Git access
+
+Clone the repository on the remote host and run every project command there.
+Do not edit a local copy and synchronize files to the host. Configure the Git
+identity on the remote host, and authenticate it for GitHub, for example with an
+SSH key on the remote host or `gh auth login`. Never store tokens in the
+repository.
+
+### Opening the WordPress sites
+
+`wp-env` configures each site with a `http://localhost:<port>` address, and
+WordPress redirects other host names to that address. Open the sites through
+SSH port forwarding so that the local browser reaches them as `localhost`:
+
+```bash
+ssh -L 8888:localhost:8888 -L 8889:localhost:8889 -L 8890:localhost:8890 <user>@<remote-host>
+```
+
+| Local port | Site |
+| --- | --- |
+| 8888 | Daily development environment |
+| 8889 | Isolated test environment |
+| 8890 | Minimum-platform environment |
+
+Expected result: while the SSH session is open, <http://localhost:8888> on the
+local machine shows the daily development site running on the remote host.
+IDE remote extensions can forward the same ports; in Visual Studio Code, use
+the **Ports** view of a Remote - SSH session.
+
+### Port exposure
+
+Docker publishes the `wp-env` ports on all IPv4 and IPv6 addresses of the
+remote host, and
+[Docker's firewall rules take precedence over `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
+Each environment publishes two ports: WordPress on 8888, 8889 or 8890, and its
+MySQL database on a port that Docker chooses at random (for example 32768).
+`docker ps` lists both.
+
+The sites use the default credentials `admin` / `password` and enable debug
+output, so neither port must be reachable from other machines. When the remote
+host is reachable from other machines, use a firewall in front of the host, such
+as the hypervisor firewall, the network firewall or the cloud provider's
+security group. Allow only the ports the host needs, for example SSH, and block
+all other incoming traffic. A rule that blocks only ports 8888 to 8890 misses
+the randomly chosen database ports. Open the sites only through the SSH port
+forwarding above.
+
+### Long-running commands
+
+The complete local quality gate runs entirely on the remote host, including its
+Playwright browser container; it needs no port forwarding. A closed SSH
+connection ends commands started in that session. Run long commands such as
+`npm run test:local` inside a terminal multiplexer such as `tmux` when the
+connection may drop.
+
 ## IDE setup
 
-Any IDE may be used if it can work with a project stored in WSL. Configure the
-IDE so that its version-control integration, terminal, tasks and run
-configurations all use the same WSL distribution as the repository.
+Any IDE may be used if it can run its version-control integration, terminal,
+tasks and run configurations on the development host: in the same WSL
+distribution as the repository, or on the remote host.
 
 The IDE must use:
 
-- the Git executable installed in WSL
-- the Node.js runtime installed in WSL
-- the npm installation associated with that WSL Node.js runtime
+- the Git executable installed on the development host
+- the Node.js runtime installed on the development host
+- the npm installation associated with that Node.js runtime
 
-Do not run project commands with Windows installations of Git, Node.js or npm.
-Mixing Windows and WSL tools can produce different paths, permissions,
-line endings and dependency binaries.
+In a WSL setup, do not run project commands with Windows installations of Git,
+Node.js or npm. Mixing Windows and WSL tools can produce different paths,
+permissions, line endings and dependency binaries. In a remote setup, do not run
+project commands with tools installed on the local machine for the same reason.
 
 Examples:
 
 - JetBrains IDEs can be configured to use
   [Git from WSL](https://www.jetbrains.com/help/idea/set-up-a-git-repository.html)
   and a [Node.js runtime from WSL](https://www.jetbrains.com/help/idea/developing-node-js-applications.html).
+  For a remote host, use
+  [JetBrains remote development](https://www.jetbrains.com/help/idea/remote-development-overview.html),
+  which runs the IDE backend on that host.
 - Visual Studio Code can open the repository through its
-  [WSL development support](https://code.visualstudio.com/docs/remote/wsl).
-  Extensions, terminals and project commands then run in the selected WSL
-  distribution.
+  [WSL development support](https://code.visualstudio.com/docs/remote/wsl) or,
+  for a remote host, through
+  [Remote - SSH](https://code.visualstudio.com/docs/remote/ssh).
+  Extensions, terminals and project commands then run on the development host.
 
 Verify the configuration in the IDE's integrated terminal:
 
@@ -278,7 +413,8 @@ node --version
 npm --version
 ```
 
-Expected result: all three executable paths are Linux paths inside WSL. The
+Expected result: all three executable paths are Linux paths on the development
+host (inside the WSL distribution, or on the remote host). The
 Node.js and npm versions satisfy the minimum versions documented under
 [prerequisites](#prerequisites).
 
