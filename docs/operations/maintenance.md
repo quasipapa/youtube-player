@@ -58,8 +58,8 @@ All remaining npm minor and patch updates share the
 `github-actions`. Major npm updates outside the coupled groups arrive as
 individual pull requests so that breaking changes are reviewed separately.
 When a grouped update raises a package that also has an `overrides` entry,
-check that dependent overrides such as `linkify-it` still satisfy the new
-version (see [setup](../development/setup.md)). Pull requests from
+check whether the override is still needed and still outside every vulnerable
+range (see [setup](../development/setup.md)). Pull requests from
 Dependabot must pass the same CI checks as all other changes. A maintainer
 reviews, at least monthly and before each release:
 
@@ -72,8 +72,24 @@ reviews, at least monthly and before each release:
 Development dependencies are not shipped in the plugin ZIP. Do not apply
 automatic breaking upgrades or `npm audit fix --force`; update intentionally,
 review the lockfile, and run the complete local and CI quality gates.
-The dated evidence for the issue #63 alert remediation is in the
-[dependency audit record](../audits/dependency-audit-63.md).
+
+Rules for `overrides` in `package.json`:
+
+- Every entry has a reason and a removal criterion, recorded in the latest
+  dependency audit. Remove an entry when its criterion is met, or when
+  `npm explain` shows that it no longer matches any package.
+- Before overriding a transitive package to fix an alert, confirm that the
+  consumer imports it. A package that bundles the vulnerable code into its own
+  files cannot be fixed by an override. The override would only close the
+  alert. Assess the reachable code path instead, and dismiss the alert with a
+  reason and a revisit criterion.
+- Check each target version against the GitHub Advisory Database before
+  committing it.
+
+Dated evidence for alert remediations is in the dependency audit records for
+[issue #63](../audits/dependency-audit-63.md) and
+[issue #147](../audits/dependency-audit-147.md). The latter holds the current
+removal criteria for every `overrides` entry.
 
 ## Release cadence and records
 

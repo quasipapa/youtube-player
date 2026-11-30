@@ -145,6 +145,13 @@ For an intentional dependency update, perform the applicable action:
 | GitHub Action | Replace the action revision with the reviewed release's full commit SHA and update its version comment |
 | Composer container image | Update every matching version reference in the wrapper, CI configuration, browser fixtures and documentation |
 
+After an `overrides` change, run `npm ls --all`. npm may keep an existing lock
+entry that the new override no longer allows and report it as `invalid`.
+`npm update --package-lock-only <package>` does not always fix this. In that
+case, delete only the reported entry and its nested entries from
+`package-lock.json`. Run `npm install --package-lock-only` again and repeat
+`npm ls --all` until it reports no invalid or missing entries.
+
 Inspect the resulting manifest and lockfile diff. Then recreate the local
 installation and run the project gates:
 

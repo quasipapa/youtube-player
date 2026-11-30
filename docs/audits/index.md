@@ -19,6 +19,8 @@ compatibility and security process.
 
 - [Dependency audit for issue #63](dependency-audit-63.md) — npm development
   dependencies and Dependabot alerts reviewed on 12 September 2026
+- [Dependency audit for issue #147](dependency-audit-147.md) — Dependabot
+  alerts and `overrides` review on 30 November 2026, prerequisite for v0.2.0
 - [Release audits](releases/index.md) — acceptance, open items and evidence for
   individual published versions
 
