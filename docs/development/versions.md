@@ -15,10 +15,10 @@ sources and against technical references that must remain synchronized.
 | Playwright | `1.65.1` | Browser test package, server and container image | `package.json` and `scripts/playwright-server.sh` |
 | Daily WordPress | Current stable release when provisioned | Local manual development | `.wp-env.json` |
 | Daily PHP | `8.3` | Local manual development | `.wp-env.json` |
-| Integration WordPress | `6.6` | Isolated WordPress, browser and Plugin Check tests | `.wp-env.test.json` |
+| Integration WordPress | `7.1` | Isolated WordPress, browser and Plugin Check tests on the current release | `.wp-env.test.json`; must equal `Tested up to` in `readme.txt` |
 | Integration PHP | `8.3` | Isolated WordPress, browser and Plugin Check tests | `.wp-env.test.json` |
-| Minimum integration WordPress | `6.6` | WordPress E2E against the declared minimum, without Plugin Check | `.wp-env.minimum.json`; must equal the supported WordPress minimum |
-| Minimum integration PHP | `8.0` | WordPress E2E against the declared minimum, without Plugin Check | `.wp-env.minimum.json`; must equal the supported PHP minimum |
+| Minimum integration WordPress | `6.6` | Plugin Check and WordPress E2E against the declared minimum | `.wp-env.minimum.json`; must equal the supported WordPress minimum |
+| Minimum integration PHP | `8.0` | Plugin Check and WordPress E2E against the declared minimum | `.wp-env.minimum.json`; must equal the supported PHP minimum |
 | CI PHP matrix | `8.0, 8.3` | PHP lint and unit jobs | `.github/workflows/ci.yml` |
 | GitHub runner | `ubuntu-24.04` | CI and release jobs | GitHub workflow `runs-on` values |
 

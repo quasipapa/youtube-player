@@ -127,13 +127,15 @@ Expected result:
 - the isolated WordPress environment from `.wp-env.minimum.json` is started and
   reports the declared WordPress and PHP minimums; any other version fails the
   lane
+- Plugin Check accepts the staged production files on that site
 - `tests/e2e/wordpress.pw.js` passes against that site
 - any temporary Playwright container created by the script is removed on exit
 - the minimum environment is stopped; its stored site data is retained
 
-This lane runs only the WordPress E2E suite; Plugin Check and the other browser
-suites run in the complete gate. As with the complete gate, a failed run leaves the environment
-running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
+The complete gate runs the same two WordPress-dependent checks on the current
+WordPress release, plus the WordPress-independent responsive and accessibility
+suites. As with the complete gate, a failed run leaves the
+environment running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
 keeps it running after success. Stop it with `npm run env:minimum:stop`.
 
 Expected result: the command stops the test containers. It retains the test

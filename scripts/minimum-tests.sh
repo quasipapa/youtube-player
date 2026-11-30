@@ -1,8 +1,10 @@
 #!/bin/sh
 
-# Minimum-platform integration lane: runs the WordPress E2E suite against the
-# declared WordPress and PHP minimums from .wp-env.minimum.json. Plugin Check and
-# the other browser suites run in the complete gate (scripts/local-tests.sh).
+# Minimum-platform integration lane: runs Plugin Check and the WordPress E2E
+# suite against the declared WordPress and PHP minimums from
+# .wp-env.minimum.json. These are the only browser-level checks that depend on
+# the WordPress version; the responsive and accessibility suites render fixtures
+# without WordPress and run once in the complete gate (scripts/local-tests.sh).
 # After a successful run the environment is stopped; after a failure it is left
 # running for inspection. Set YTPP_KEEP_WP_ENV=1 to keep it running after
 # success as well.
@@ -69,6 +71,8 @@ if [ "$actual_php" != "$expected_php" ]; then
 	printf '%s\n' "PHP $actual_php does not match minimum $expected_php." >&2
 	exit 1
 fi
+
+YTPP_WP_ENV_CONFIG="$config" npm run test:plugin-check
 
 if [ -n "${PW_TEST_CONNECT_WS_ENDPOINT:-}" ]; then
 	WP_E2E_BASE_URL="$base_url" npx playwright test tests/e2e

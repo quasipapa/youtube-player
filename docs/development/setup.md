@@ -235,8 +235,11 @@ npm run env:test:start
 ```
 
 `.wp-env.test.json` creates an independent site with the WordPress and PHP
-integration versions in the [version matrix](versions.md) and port 8889. It
-installs and activates Plugin Check and activates this plugin.
+integration versions in the [version matrix](versions.md) and port 8889. On
+every start it upgrades the site database to the configured WordPress version,
+installs and activates Plugin Check and activates this plugin. The database
+upgrade keeps a retained site usable after the configured WordPress version
+changes; without it, admin pages redirect to the database update screen.
 
 Expected result: the isolated WordPress site responds at
 <http://localhost:8889>. Its initial login is also `admin` / `password`.
@@ -255,10 +258,12 @@ themselves and stop it again after a successful run. After a failed run the
 environment keeps running for inspection; see the
 [development workflow](workflow.md#quality-gates).
 
-The test environment runs the declared WordPress minimum with a newer PHP
-version. The minimum-platform environment from `.wp-env.minimum.json` runs the
-declared WordPress and PHP minimums together (`npm run test:minimum`, see the
-[development workflow](workflow.md#quality-gates)). The
+The test environment runs the current WordPress release, the one declared as
+`Tested up to` in `readme.txt`, with a maintained PHP version. The
+minimum-platform environment from `.wp-env.minimum.json` runs the declared
+WordPress and PHP minimums together (`npm run test:minimum`, see the
+[development workflow](workflow.md#quality-gates)). It also installs and
+activates Plugin Check. The
 [version matrix](versions.md) lists the concrete versions of both environments.
 
 ## Browser for manual testing

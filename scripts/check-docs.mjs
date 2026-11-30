@@ -332,10 +332,16 @@ checkVersion( 'Playwright', playwrightVersion, [
 ] );
 
 checkVersion( 'Daily PHP', wpEnv.phpVersion, [] );
+// The complete gate must test the release that readme.txt declares as tested.
 checkVersion(
 	'Integration WordPress',
 	capture( wpEnvTest.core, /#([\d.]+)-branch$/ ),
-	[]
+	[
+		[
+			'readme.txt Tested up to',
+			capture( pluginReadme, /Tested up to:\s*([\d.]+)/ ),
+		],
+	]
 );
 checkVersion( 'Integration PHP', wpEnvTest.phpVersion, [] );
 // The minimum lane must run exactly the declared platform minimums.
