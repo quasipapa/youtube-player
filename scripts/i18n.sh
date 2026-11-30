@@ -9,9 +9,9 @@ locale='de_DE'
 
 run_wp_cli() {
 	if [ -n "${YTPP_WP_ENV_CONFIG:-}" ]; then
-		"$project_root/node_modules/.bin/wp-env" run --config="$YTPP_WP_ENV_CONFIG" cli -- "$@"
+		sh "$project_root/scripts/wp-env.sh" run --config="$YTPP_WP_ENV_CONFIG" cli -- "$@"
 	else
-		"$project_root/node_modules/.bin/wp-env" run cli -- "$@"
+		sh "$project_root/scripts/wp-env.sh" run cli -- "$@"
 	fi
 }
 

@@ -95,14 +95,23 @@ npm run test:local
 Expected result:
 
 - locked Composer dependencies are installed
-- the isolated WordPress environment from `.wp-env.test.json` is running
+- the isolated WordPress environment from `.wp-env.test.json` is started
 - `npm run check` passes
 - Plugin Check accepts the staged production files
 - all Playwright suites pass against the isolated WordPress site
 - any temporary Playwright container created by the script is removed on exit
+- the WordPress test environment is stopped; its stored site data is retained
+  for the next start
 
-The WordPress test environment remains running for inspection. Stop it with
-`npm run env:test:stop` when it is no longer needed.
+When the gate fails, the WordPress test environment is left running at
+<http://localhost:8889> for inspection, and the script prints a reminder. Stop
+it with `npm run env:test:stop` when it is no longer needed. To keep the
+environment running after a successful run as well, set `YTPP_KEEP_WP_ENV=1`.
+
+Every `wp-env` call in the project, including the `env:*` npm scripts, goes
+through `scripts/wp-env.sh`. It keeps the environment state in `.wp-env-home/`
+inside the repository unless `WP_ENV_HOME` is set, so environments started by a
+gate can be inspected and stopped with the npm scripts.
 
 For changes to the editor script, block registration, build tooling,
 dependencies or the declared platform minimum, also run the minimum-platform
@@ -115,14 +124,17 @@ npm run test:minimum
 Expected result:
 
 - the production assets are built
-- the isolated WordPress environment from `.wp-env.minimum.json` is running and
+- the isolated WordPress environment from `.wp-env.minimum.json` is started and
   reports the declared WordPress and PHP minimums; any other version fails the
   lane
 - `tests/e2e/wordpress.pw.js` passes against that site
 - any temporary Playwright container created by the script is removed on exit
+- the minimum environment is stopped; its stored site data is retained
 
 Plugin Check is not part of this lane because it requires a newer WordPress
-installation. Stop the environment with `npm run env:minimum:stop`.
+installation. As with the complete gate, a failed run leaves the environment
+running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
+keeps it running after success. Stop it with `npm run env:minimum:stop`.
 
 Expected result: the command stops the test containers. It retains the test
 site's stored data for the next start.
