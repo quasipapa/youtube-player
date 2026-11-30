@@ -248,11 +248,11 @@ themselves and stop it again after a successful run. After a failed run the
 environment keeps running for inspection; see the
 [development workflow](workflow.md#quality-gates).
 
-The test environment is newer than the declared WordPress minimum because the
-current Plugin Check integration requires a newer installation. Compatibility
-with the declared PHP minimum is checked statically and in CI. Direct runtime
-coverage of the WordPress minimum remains a documented future idea. The
-[version matrix](versions.md) lists the concrete boundaries.
+The test environment runs the declared WordPress minimum with a newer PHP
+version. The minimum-platform environment from `.wp-env.minimum.json` runs the
+declared WordPress and PHP minimums together (`npm run test:minimum`, see the
+[development workflow](workflow.md#quality-gates)). The
+[version matrix](versions.md) lists the concrete versions of both environments.
 
 ## Browser for manual testing
 

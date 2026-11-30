@@ -131,8 +131,8 @@ Expected result:
 - any temporary Playwright container created by the script is removed on exit
 - the minimum environment is stopped; its stored site data is retained
 
-Plugin Check is not part of this lane because it requires a newer WordPress
-installation. As with the complete gate, a failed run leaves the environment
+This lane runs only the WordPress E2E suite; Plugin Check and the other browser
+suites run in the complete gate. As with the complete gate, a failed run leaves the environment
 running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
 keeps it running after success. Stop it with `npm run env:minimum:stop`.
 
