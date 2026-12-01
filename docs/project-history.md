@@ -31,15 +31,30 @@ no features. The release introduced a minimum-platform test lane, moved the
 complete gate to the current WordPress release and published 0.x versions as
 GitHub pre-releases. See the [release audit](audits/releases/0.2.0.md).
 
+## Documentation and CI after the first release
+
+[Issue #35](https://github.com/quasipapa/youtube-player/issues/35) restructured
+the project documentation into binding documents with stable identifiers and
+role-based reading paths ([RM-002](roadmap.md#rm-002)).
+[Issue #73](https://github.com/quasipapa/youtube-player/issues/73) shortened CI
+for documentation-only changes behind a stable required gate
+([RM-003](roadmap.md#rm-003),
+[ADR 0007](architecture/decisions/0007-change-sensitive-ci.md)).
+[ADR 0010](architecture/decisions/0010-verified-main-commits.md) added
+up-to-date pull requests and verified `main` commits.
+
 ## Current work
 
-- [Issue #35](https://github.com/quasipapa/youtube-player/issues/35) modularizes
-  and governs documentation.
-- [Issue #73](https://github.com/quasipapa/youtube-player/issues/73) will optimize
-  CI for documentation-only changes after the new structure is stable.
-- [Issue #22](https://github.com/quasipapa/youtube-player/issues/22) will extract
-  the reusable plugin foundation after the proven project documentation is in
-  place.
+Roadmap- and idea-backed work that is still open:
 
-See the [roadmap](roadmap.md) for desired outcomes and GitHub for current task
-status.
+- [Issue #22](https://github.com/quasipapa/youtube-player/issues/22) will extract
+  the reusable plugin foundation ([RM-004](roadmap.md#rm-004)).
+- [Issue #137](https://github.com/quasipapa/youtube-player/issues/137) decides
+  whether to extract the documentation schema as a reusable template
+  ([RM-005](roadmap.md#rm-005), [IDEA-001](ideas.md#idea-001)).
+- [Issue #133](https://github.com/quasipapa/youtube-player/issues/133) decides
+  on Block API version 3 ([IDEA-005](ideas.md#idea-005)).
+
+See the [roadmap](roadmap.md) for desired outcomes and the
+[open issues](https://github.com/quasipapa/youtube-player/issues) for current
+task status.
