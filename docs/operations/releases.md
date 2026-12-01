@@ -75,11 +75,12 @@ The single job has `contents: write`; the workflow default remains
 `yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`.
 
 The release type follows the major version. A `v0.*` tag marks an alpha
-release and is published as a GitHub pre-release. It therefore never becomes
-the repository's "Latest" release. Any other tag is published as a regular
-release.
-The step "Determine release type" applies this rule and also runs in a dry run,
-whose log shows `prerelease=true` or `prerelease=false` for the requested tag. Concurrency is per
+release. It is published as a GitHub pre-release titled `<tag> Alpha`, for
+example `v0.2.0 Alpha`, and therefore never becomes the repository's "Latest"
+release. Any other tag is published as a regular release titled with the tag
+itself. The step "Determine release type" applies this rule and also runs in a
+dry run, whose log shows the pre-release flag and the title for the requested
+tag. Concurrency is per
 tag and is not cancelled in progress. Any failed test, version, checksum or
 content check prevents publication.
 
