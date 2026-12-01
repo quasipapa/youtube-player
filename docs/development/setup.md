@@ -358,6 +358,35 @@ local machine shows the daily development site running on the remote host.
 IDE remote extensions can forward the same ports; in Visual Studio Code, use
 the **Ports** view of a Remote - SSH session.
 
+To keep the forwarding in a reusable form, add a host entry to the SSH client
+configuration of the local machine, for example `~/.ssh/config` in WSL on a
+Windows workstation. Add one `LocalForward` line per port:
+
+```text
+Host <dev-host>
+    HostName <dev-host-name-or-address>
+    User <user>
+    IdentityFile ~/.ssh/<private-key-file>
+    IdentitiesOnly yes
+    LocalForward 8888 localhost:8888
+    LocalForward 8889 localhost:8889
+    LocalForward 8890 localhost:8890
+```
+
+Then `ssh <dev-host>` opens the session with all forwards. When the SSH client
+runs in WSL 2, Windows reaches forwarded ports as `localhost` as well. A Windows
+browser then opens <http://localhost:8888> while the session in WSL is open.
+
+Without WSL, configure the same forwards in PuTTY under
+**Connection → SSH → Tunnels**. For each port, enter it as **Source port** and
+`localhost:<port>` as **Destination**, keep **Local**, select **Add**, and save
+the session.
+
+Use the same port number on both sides. SSH accepts a different local port,
+for example `LocalForward 9888 localhost:8888`. WordPress, however, redirects
+every request to its configured address `http://localhost:8888`, which is not
+forwarded in that case.
+
 ### Port exposure
 
 Docker publishes the `wp-env` ports on all IPv4 and IPv6 addresses of the

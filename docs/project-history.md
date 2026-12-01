@@ -23,6 +23,14 @@ ZIP packaging, automated releases and maintenance policy. The first complete
 release workflow published [v0.1.0 Alpha](https://github.com/quasipapa/youtube-player/releases/tag/v0.1.0)
 on 12 September 2026.
 
+[v0.2.0 Alpha](https://github.com/quasipapa/youtube-player/releases/tag/v0.2.0),
+published on 1 December 2026, raised the supported WordPress minimum to 6.6
+after the editor part of 0.1.0 had proven unusable on 6.1–6.5
+([ADR 0009](architecture/decisions/0009-wordpress-6-6-minimum.md)). It added
+no features. The release introduced a minimum-platform test lane, moved the
+complete gate to the current WordPress release and published 0.x versions as
+GitHub pre-releases. See the [release audit](audits/releases/0.2.0.md).
+
 ## Current work
 
 - [Issue #35](https://github.com/quasipapa/youtube-player/issues/35) modularizes

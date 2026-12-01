@@ -1,15 +1,15 @@
 # YouTube Playlist Player
 
 YouTube Playlist Player is a WordPress plugin for embedding and navigating a
-YouTube playlist as a Gutenberg block. Version 0.1.0 is an Alpha release and
+YouTube playlist as a Gutenberg block. Version 0.2.0 is an Alpha release and
 will continue to evolve based on testing and feedback.
 
 ## Download
 
 Download the current Alpha version directly from the
-[GitHub release page](https://github.com/quasipapa/youtube-player/releases/tag/v0.1.0):
+[GitHub release page](https://github.com/quasipapa/youtube-player/releases/tag/v0.2.0):
 
-[Download the installable plugin ZIP](https://github.com/quasipapa/youtube-player/releases/download/v0.1.0/yt-playlist-player.zip)
+[Download the installable plugin ZIP](https://github.com/quasipapa/youtube-player/releases/download/v0.2.0/yt-playlist-player.zip)
 
 In WordPress, go to **Plugins → Add New → Upload Plugin**, select the downloaded
 ZIP file, install it and activate **YouTube Playlist Player**. This Alpha release
@@ -18,7 +18,9 @@ notes before using it on a public site.
 
 ## Project status
 
-Version 0.1.0 implements the initial functional and non-functional requirements.
+Version 0.2.0 requires WordPress 6.6 or later; see the changelog in `readme.txt`
+for the migration note. Functionally it matches version 0.1.0, which
+implemented the initial functional and non-functional requirements.
 Start with the [documentation index](docs/index.md) for requirements,
 architecture, verification, operations and future development. Planned outcomes
 and uncommitted ideas are kept separately in the [roadmap](docs/roadmap.md) and
