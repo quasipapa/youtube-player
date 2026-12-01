@@ -190,8 +190,9 @@ requests that target it instead of retargeting them. Merge a stack bottom-up:
 
 1. Retarget the dependent pull request to `main` (`gh pr edit <n> --base main`
    or the GitHub UI) before merging the base pull request.
-2. Merge the base pull request without deleting its branch.
-3. Delete the base branch after no open pull request targets it.
+2. Merge the base pull request. GitHub then deletes its branch automatically
+   (see [merging](../operations/ci.md#merging-and-main-verification)); step 1
+   ensures that no open pull request still targets it.
 
 Bring the dependent branch up to date with a merge from `main`; rebasing it
 would require a force-push.

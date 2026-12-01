@@ -116,6 +116,11 @@ are open, merge them one at a time:
 3. Confirm the `main` run of each merge commit; it is never cancelled by a later
    merge.
 
+The repository setting **Automatically delete head branches** is enabled, so
+GitHub deletes a pull request's branch, including a Dependabot branch, when the
+pull request is merged. Branches of pull requests that are closed without a
+merge remain and are deleted manually once their change is superseded.
+
 Lockfile-heavy Dependabot updates are grouped (see
 [maintenance](maintenance.md#dependency-and-compatibility-review)) to keep the
 number of serial update cycles small. A merge queue would automate this order
