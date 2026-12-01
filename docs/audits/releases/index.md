@@ -6,4 +6,5 @@ The reusable release procedure is defined in
 
 | Version | Classification | Acceptance date | Record |
 | --- | --- | --- | --- |
+| 0.2.0 | Alpha | 1 December 2026 | [Acceptance and open items](0.2.0.md) |
 | 0.1.0 | Alpha | 12 September 2026 | [Acceptance and open items](0.1.0.md) |
