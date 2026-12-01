@@ -72,17 +72,10 @@ generated artifacts is shown in the
 
 The single job has `contents: write`; the workflow default remains
 `contents: read`. Its outputs are a GitHub Release with generated notes,
-`yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`.
-
-The release type follows the major version. A `v0.*` tag marks an alpha
-release. It is published as a GitHub pre-release titled `<tag> Alpha`, for
-example `v0.2.0 Alpha`, and therefore never becomes the repository's "Latest"
-release. Any other tag is published as a regular release titled with the tag
-itself. The step "Determine release type" applies this rule and also runs in a
-dry run, whose log shows the pre-release flag and the title for the requested
-tag. Concurrency is per
-tag and is not cancelled in progress. Any failed test, version, checksum or
-content check prevents publication.
+`yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`; its title and
+type follow the [release naming](#release-naming) rules. Concurrency is per tag
+and is not cancelled in progress. Any failed test, version, checksum or content
+check prevents publication.
 
 For acceptance without publication, manually dispatch `Release` on the candidate
 branch with the `release_tag` input matching the intended version. This repeats
@@ -101,3 +94,17 @@ the evidence and decisions without turning this procedure into a release log.
 
 Historical acceptance, open items and evidence for individual versions are
 listed in the [release audit index](../audits/releases/index.md).
+
+### Release naming
+
+The tag's major version determines the names and the release type:
+
+| Tag | Annotated tag message | GitHub Release title | GitHub Release type |
+| --- | --- | --- | --- |
+| `v0.*` (alpha) | `Release <tag> Alpha` | `<tag> Alpha` | Pre-release; never the repository's "Latest" release |
+| Any other `v*` | `Release <tag>` | `<tag>` | Regular release |
+
+The maintainer creates the annotated tag on the approved commit, for example
+`git tag -a v0.2.0 <commit> -m "Release v0.2.0 Alpha"`. The release workflow
+step "Determine release type" sets the GitHub Release title and type. The step
+also runs in a dry run, whose log shows both for the requested tag.

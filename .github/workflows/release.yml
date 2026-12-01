@@ -49,9 +49,9 @@ jobs:
               run: npm run plugin:zip
             - name: Verify release package contents and checksum
               run: npm run check:package
-            # 0.x versions are alpha releases: published as pre-releases and
-            # titled "<tag> Alpha". This step also runs on workflow_dispatch so
-            # that a dry run shows the release type and title a tag would publish.
+            # Implements the release naming rules in
+            # docs/operations/releases.md#release-naming. Runs on workflow_dispatch
+            # too, so that a dry run shows the type and title a tag would publish.
             - name: Determine release type
               id: release-type
               env:
