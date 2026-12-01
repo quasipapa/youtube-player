@@ -69,6 +69,9 @@ node_modules/, vendor/   Dependencies — never edit directly
 - **Documentation in the same change**: apply the
   [document update rules](docs/documentation-policy.md#document-update-rules);
   `npm run check:docs` must pass.
+- **Single source**: write each rule in its owning document and link to it
+  from everywhere else, code comments included
+  ([single source](docs/documentation-policy.md#single-source)).
 - **Keep versions consistent**: `package.json`, the plugin header in
   `yt-playlist-player.php`, the `YTPP_VERSION` constant and `readme.txt` must
   agree; the release tag is the version with a leading `v`

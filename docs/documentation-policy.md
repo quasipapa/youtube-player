@@ -43,6 +43,29 @@ that merely happens to exist is not automatically a requirement.
 - GitHub issues are the actionable backlog, milestones are mutable release
   scope, and GitHub releases are immutable evidence of delivery.
 
+## Single source
+
+Each rule, procedure, interface and decision has exactly one owning document,
+chosen by the document roles above. Other documents give at most a sentence of
+context and link to the owner. A change of the rule is then a one-place edit.
+
+Executable configuration, such as workflows, scripts and configuration files,
+is authoritative for what runs. Its owning document describes the contract.
+Code comments link to that document instead of restating the rule.
+
+These are not duplicates:
+
+- Dated records (`audits/`, release audits and `project-history.md`) keep the
+  facts and values of their date, even after the current rule changes.
+- Requirements, ADRs and audits may keep exact version values as defined under
+  [required reconstruction detail](#required-reconstruction-detail).
+- The pull request template is the executable form of the pull request
+  questions under [change workflow and ownership](#change-workflow-and-ownership).
+
+When a change would restate a rule that another document owns, link to the
+owner instead. When you find a duplicate, consolidate it into the owning
+document, replace the copies with links and leave dated records unchanged.
+
 ## Stable identifiers
 
 Use identifiers that are never reassigned:
@@ -139,6 +162,8 @@ Every pull request answers:
 - Is an architectural decision added or superseded?
 - Does the change affect an idea, roadmap outcome or target release?
 - Do setup, tests, operations or user guidance change?
+- Does the change restate a rule that another document owns? If so, link to the
+  owner instead ([single source](#single-source)).
 - If no documentation changes are needed, why not?
 
 Documentation changes ship with the code or workflow change they describe. A
@@ -206,7 +231,7 @@ technology-neutral template and Codex skill are tracked as
 [IDEA-001](ideas.md#idea-001). OpenSpec is not a second requirement source in
 this project; a bounded evaluation is tracked as [IDEA-002](ideas.md#idea-002).
 
-## Audience and single ownership
+## Audience and content placement
 
 The index provides reading paths for WordPress editors, WordPress website
 administrators, WordPress theme and integration developers, plugin developers,
@@ -222,9 +247,8 @@ serialized attribute schemas and event payloads in `integrations/`. Architecture
 explains implementation mechanisms and decisions, linking to the public contracts.
 Administration instructions own site-wide configuration and responsibilities.
 
-Describe each interface, procedure or historical observation in its owning
-location. Other documents provide short context and links. Test instructions
-belong in `testing/`; execution results belong in `audits/`. When splitting or
+Place content according to the [single source](#single-source) rule. Test
+instructions belong in `testing/`; execution results belong in `audits/`. When splitting or
 moving content, preserve technical details, update inbound links and consolidate
 overlapping checks into the existing manual cases. Changes to UI labels require
 review of editorial instructions; changes to public interfaces require review

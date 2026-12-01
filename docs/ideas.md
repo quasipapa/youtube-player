@@ -84,3 +84,27 @@ available on every supported version. Adopting it can render the editor canvas
 in an iframe, which affects the editor preview, the availability check and
 editor styles. The issue collects the decision criteria and the spike result
 before a Go/No-Go.
+
+<a id="idea-006"></a>
+## IDEA-006 – Automated detection of duplicated documentation
+
+**Scope:** documentation, development\
+**Status:** idea
+
+The [single source](documentation-policy.md#single-source) rule is enforced
+automatically only for version numbers, through the
+[version matrix](development/versions.md) check in `npm run check:docs`. Other
+restated rules are found only by review. The release naming rules, for example,
+were copied into three documents during the v0.2.0 release and consolidated
+afterwards in [pull request #161](https://github.com/quasipapa/youtube-player/pull/161).
+
+A report-only extension of `npm run check:docs` could list sentences or longer
+word sequences that appear in more than one document outside the dated records.
+
+Open questions:
+
+- Which unit and threshold find restated rules without flagging tables,
+  boilerplate and short link sentences?
+- How are intended repetitions allowlisted, for example the pull request
+  template?
+- Should the check stay a report, or fail CI once false positives are rare?
