@@ -63,6 +63,7 @@ Coverage status means:
 | [NFR-007](../requirements/quality.md#nfr-007) | Deterministic allowlisted ZIP and checksum | [`scripts/build-zip.sh`](../../scripts/build-zip.sh) and release workflow checks | [MAN-010](manual-acceptance.md#man-010) | combined |
 | [NFR-008](../requirements/quality.md#nfr-008) | License and metadata consistency | Plugin metadata tests, version checks and release allowlist | [MAN-010](manual-acceptance.md#man-010) | combined |
 | [NFR-009](../requirements/quality.md#nfr-009) | Timely assessment and controlled merging of dependency updates | Required **CI gate**, whose contract is tested by [`scripts/ci.test.mjs`](../../scripts/ci.test.mjs) | Maintainer review of the [agent reports](../operations/dependency-updates.md#supervision-and-failure) | combined; the assessments of the agent have no automated test |
+| [NFR-010](../requirements/quality.md#nfr-010) | Agent processes usable with another provider | Link check of the task files and provider files by [`scripts/check-docs.mjs`](../../scripts/check-docs.mjs) | Trial with a second provider in [issue #179](https://github.com/quasipapa/youtube-player/issues/179) | gap until the trial is done; neutrality of the wording is checked only in review |
 
 Actual execution, failures, waivers and accepted residual risks belong in the
 corresponding [release audit](../audits/releases/index.md).

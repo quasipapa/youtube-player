@@ -69,5 +69,16 @@ by the maintainer, and every assessment is recorded. See
 [ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md) and
 [ADR 0012](../architecture/decisions/0012-separate-agent-roles-for-dependency-updates.md).
 
+<a id="nfr-010"></a>
+## NFR-010 – Provider-neutral processes
+
+Scope: operations, development, testing. Processes performed with AI agents are
+described in provider-neutral files in the repository, so that a person or an
+agent of another provider can perform them. Provider-specific artifacts are kept
+to the minimum needed to start and limit an agent, contain no rules of their own,
+and are documented completely enough to recreate them. See
+[agent tasks](../operations/agents/index.md) and
+[ADR 0013](../architecture/decisions/0013-provider-neutral-agent-processes.md).
+
 Automated and manual verification is mapped in the
 [quality coverage matrix](../testing/coverage.md#quality-requirements).
