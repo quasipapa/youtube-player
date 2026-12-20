@@ -12,6 +12,7 @@ sources and against technical references that must remain synchronized.
 | Node.js minimum and CI selection | `24.22.3` | Local development, CI and release workflow | `package.json` and workflow `NODE_VERSION` |
 | npm minimum | `11.16.0` | Local development | `package.json` |
 | Composer | `2.9.5` | Local container commands and CI PHP jobs | `scripts/composer.sh` and `.github/workflows/ci.yml` |
+| WP-CLI for translation catalogs | `2.12.0` | `npm run i18n:generate` and `npm run i18n:check` | `scripts/i18n.sh` |
 | Playwright | `1.65.1` | Browser test package, server and container image | `package.json` and `scripts/playwright-server.sh` |
 | Daily WordPress | Current stable release when provisioned | Local manual development | `.wp-env.json` |
 | Daily PHP | `8.3` | Local manual development | `.wp-env.json` |

@@ -61,7 +61,7 @@ script includes third-party notices alongside the runtime files.
 The following jobs run for `full`:
 
 - **Build and version** uses the configured runner and Node.js version, `npm ci`,
-  the pinned Composer path and `.wp-env.test.json`; it runs `npm run check` and
+  the pinned Composer and WP-CLI containers; it runs `npm run check` and
   verifies package, plugin header, PHP constant and readme versions agree.
 - **PHP matrix** installs locked Composer dependencies on the configured
   compatibility boundaries and runs Composer lint and unit tests without
