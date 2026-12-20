@@ -147,8 +147,8 @@ English source strings use the `yt-playlist-player` text domain. The editable
 German catalog is `languages/yt-playlist-player-de_DE.po`. POT, MO and JSON
 catalogs are generated.
 
-With the development site running, update the catalogs after changing a source
-string:
+Update the catalogs after changing a source string. The command needs Docker but
+no running WordPress site:
 
 ```bash
 npm run i18n:generate
