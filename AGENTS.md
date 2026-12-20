@@ -44,7 +44,7 @@ languages/               Text domain yt-playlist-player; de_DE PO editable, POT/
 tests/                   PHPUnit (tests/unit) + Playwright (e2e, responsive, accessibility)
 scripts/                 Build, CI, documentation and i18n scripts
 docs/                    Binding project documentation (entry point: docs/index.md)
-.claude/agents/          Agent role for dependency updates (process: docs/operations/dependency-updates.md)
+.claude/agents/          Claude Code configuration of agent roles (tasks: docs/operations/agents/)
 .github/workflows/       ci.yml (PRs and pushes to main), release.yml (tag v*)
 build/, dist/            Generated artifacts — never edit directly
 node_modules/, vendor/   Dependencies — never edit directly
@@ -73,6 +73,9 @@ node_modules/, vendor/   Dependencies — never edit directly
 - **Single source**: write each rule in its owning document and link to it
   from everywhere else, code comments included
   ([single source](docs/documentation-policy.md#single-source)).
+- **Provider-neutral processes**: describe processes in neutral repository files
+  and use as few provider-specific artifacts as possible
+  ([agent tasks](docs/operations/agents/index.md#layers)).
 - **Keep versions consistent**: `package.json`, the plugin header in
   `yt-playlist-player.php`, the `YTPP_VERSION` constant and `readme.txt` must
   agree; the release tag is the version with a leading `v`

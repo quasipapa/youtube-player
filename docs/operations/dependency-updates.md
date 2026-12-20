@@ -8,6 +8,10 @@ rationale is recorded in
 and, for the roles, in
 [ADR 0012](../architecture/decisions/0012-separate-agent-roles-for-dependency-updates.md).
 
+The instructions for the agents and the configuration of the provider that runs
+them are in [agent tasks](agents/index.md). The rules here apply equally when a
+person does the work.
+
 Which updates Dependabot proposes and how they are grouped is described in
 [maintenance](maintenance.md#dependency-and-compatibility-review).
 
@@ -16,12 +20,13 @@ Which updates Dependabot proposes and how they are grouped is described in
 | Role | Performed by | Responsibility |
 | --- | --- | --- |
 | Maintainer | Project owner | Decides on escalations, merges changes to code, tests and CI, owns this process |
-| Maintainer support | Agent (Opus), leads each run | Assesses pull requests, writes plans, reviews implementations, reports, and merges where the mode allows it |
-| Developer | Agent (Sonnet), started when needed as [`dependency-developer`](../../.claude/agents/dependency-developer.md) | Implements one plan; never merges |
+| Maintainer support | Agent, leads each run ([task](agents/dependency-review.md)) | Assesses pull requests, writes plans, reviews implementations, reports, and merges where the mode allows it |
+| Developer | Agent, started when needed ([task](agents/dependency-developer.md)) | Implements one plan; never merges |
 
 Maintainer support acts for the maintainer only within this process. It does not
 publish releases, dismiss security alerts, or change repository settings. Neither
-agent changes this document, the related ADRs, `AGENTS.md`, `.claude/` or
+agent changes this document, the [agent tasks](agents/index.md), the related ADRs,
+`AGENTS.md`, provider configuration such as `.claude/`, or
 `.github/dependabot.yml`; a useful change there is proposed in the report.
 
 ## Current mode
@@ -42,11 +47,10 @@ The modes are introduced in this order.
 
 ## Schedule and environment
 
-A Claude Code cloud scheduled task runs every day at 07:00 Europe/Berlin. It
-works in an isolated cloud checkout, not on the development host, and has no
-additional connectors. The task belongs to the maintainer's Claude account and
-is managed at <https://claude.ai/code/routines>. Its prompt states the active
-mode and refers to this document for the rules.
+A scheduled task runs every day at 07:00 Europe/Berlin. It works in an isolated
+cloud checkout, not on the development host. The active provider and all settings
+are documented under
+[provider configurations](agents/index.md#provider-configurations).
 
 The limits of the mode and of the roles are instructions to the agents. Both use
 the GitHub access of the task, which may technically allow more. The
@@ -163,22 +167,24 @@ The result is one of these:
 
 ## Reporting
 
-A report is one comment on the report issue. It names each open pull request,
-its case, the reason and the state of its checks. It adds the plan for cases B
-and C, and the decision needed from the maintainer for case D. Depending on the
-mode, it also names prepared and merged pull requests and the rounds of rework.
+A report is one comment on the report issue in the [report
+format](agents/dependency-review.md#report-format). It names each open pull
+request, its case, the reason and the state of its checks. It adds the plan for
+cases B and C, and the decision needed from the maintainer for case D. Depending
+on the mode, it also names prepared and merged pull requests and the rounds of
+rework.
 
 The comment appears under the maintainer's GitHub account, because the task uses
 that account's authorization. GitHub treats it as the maintainer's own activity
 and sends an email about it only if **Your own updates** is enabled in the
 [notification settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications).
 For a new case C or D, maintainer support therefore also sends a push
-notification through the Claude app, if that is available in its environment.
+notification, if that is available in its environment.
 
 Maintainer support comments only when the result differs from its previous
 report. An unchanged state produces no comment. The issue is public, so a report
-contains no secrets or personal data. Suspected vulnerabilities in this project follow
-[SECURITY.md](../../SECURITY.md) instead.
+contains no secrets or personal data. Suspected vulnerabilities in this project
+follow [SECURITY.md](../../SECURITY.md) instead.
 
 ## Supervision and failure
 
@@ -199,9 +205,10 @@ The next mode may be activated when the conditions in the
 [report issue](https://github.com/quasipapa/youtube-player/issues/176) are met
 and the maintainer has approved it. The change consists of:
 
-1. a pull request that updates [Current mode](#current-mode) and, for merge mode,
-   the merge rule in [AGENTS.md](../../AGENTS.md);
-2. after its merge, the matching change of the task's prompt and permitted tools.
+1. a pull request that updates [Current mode](#current-mode), the
+   [start prompt and provider configuration](agents/index.md#start-prompts) and,
+   for merge mode, the merge rule in [AGENTS.md](../../AGENTS.md);
+2. after its merge, the matching change of the scheduled task.
 
 Both must name the same mode. If they differ, the more restrictive one applies.
 Returning to an earlier mode needs only the change of the prompt, followed by

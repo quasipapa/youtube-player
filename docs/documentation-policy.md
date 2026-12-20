@@ -36,6 +36,8 @@ that merely happens to exist is not automatically a requirement.
   execution results.
 - `audits/` contains dated investigations and evidence, not current policy.
 - `operations/` describes CI, releases, support and maintenance.
+- `operations/agents/` contains provider-neutral tasks for AI agents and the
+  configuration for starting them.
 - `ideas.md` preserves uncommitted possibilities and open questions.
 - `roadmap.md` describes desired outcomes and sequencing, not task checklists.
 - `traceability.md` is a navigation index; linked source documents remain
