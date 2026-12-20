@@ -3,16 +3,20 @@
 set -eu
 
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-plugin_container_path='wp-content/plugins/yt-playlist-player'
+# Catalogs must be byte-for-byte reproducible, and the generated files depend on
+# the WP-CLI release. Pin it instead of using the floating wp-env CLI image.
+WP_CLI_IMAGE='wordpress:cli-2.12.0-php8.3'
+plugin_container_path='/app'
 catalog_name='yt-playlist-player'
 locale='de_DE'
 
 run_wp_cli() {
-	if [ -n "${YTPP_WP_ENV_CONFIG:-}" ]; then
-		sh "$project_root/scripts/wp-env.sh" run --config="$YTPP_WP_ENV_CONFIG" cli -- "$@"
-	else
-		sh "$project_root/scripts/wp-env.sh" run cli -- "$@"
-	fi
+	docker run --rm \
+		--user "$(id -u):$(id -g)" \
+		--env HOME=/tmp \
+		--volume "$project_root:$plugin_container_path" \
+		--workdir "$plugin_container_path" \
+		"$WP_CLI_IMAGE" "$@"
 }
 
 generate_catalogs() {

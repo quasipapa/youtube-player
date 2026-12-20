@@ -217,6 +217,7 @@ const composerScript = readFileSync(
 	join( root, 'scripts/composer.sh' ),
 	'utf8'
 );
+const i18nScript = readFileSync( join( root, 'scripts/i18n.sh' ), 'utf8' );
 const playwrightServer = readFileSync(
 	join( root, 'scripts/playwright-server.sh' ),
 	'utf8'
@@ -322,6 +323,12 @@ checkVersion( 'Composer', composerVersion, [
 	[ 'CI Composer version', capture( ciWorkflow, /tools:\s*composer:(\S+)/ ) ],
 	...composerFixtureReferences,
 ] );
+
+checkVersion(
+	'WP-CLI for translation catalogs',
+	capture( i18nScript, /WP_CLI_IMAGE='wordpress:cli-([\d.]+)-php/ ),
+	[]
+);
 
 const playwrightVersion = packageJson.devDependencies[ '@playwright/test' ];
 checkVersion( 'Playwright', playwrightVersion, [

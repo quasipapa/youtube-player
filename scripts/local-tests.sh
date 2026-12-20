@@ -44,7 +44,7 @@ stop_environment() {
 npm run composer:install
 environment_started=1
 npm run env:test:start
-YTPP_WP_ENV_CONFIG=.wp-env.test.json npm run check
+npm run check
 npm run test:plugin-check
 
 if [ -n "${PW_TEST_CONNECT_WS_ENDPOINT:-}" ]; then
