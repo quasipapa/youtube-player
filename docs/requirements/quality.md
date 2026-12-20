@@ -58,5 +58,15 @@ Project-owned code is GPL-2.0-or-later. `LICENSE`, plugin metadata, package
 metadata and `readme.txt` remain consistent; shipped third-party material is
 recorded in `THIRD_PARTY_NOTICES.md` where applicable.
 
+<a id="nfr-009"></a>
+## NFR-009 – Timely and controlled dependency updates
+
+Scope: operations. Every open Dependabot pull request is assessed within one day
+under documented rules. An update reaches `main` only after the complete CI gate
+passed on the current `main`. Updates outside the documented limits are decided
+by the maintainer, and every assessment is recorded. See
+[dependency updates](../operations/dependency-updates.md) and
+[ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md).
+
 Automated and manual verification is mapped in the
 [quality coverage matrix](../testing/coverage.md#quality-requirements).

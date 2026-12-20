@@ -122,8 +122,9 @@ Releases: a `v*` tag triggers `release.yml`
 - Feature branch per task: `feature/<short-description>` (Dependabot branches
   are named `dependabot/...`).
 - PR against `main`; the required status check is the **CI gate**; the
-  maintainer merges after green CI. Force-push only with explicit
-  authorization.
+  maintainer merges after green CI. Dependabot pull requests follow the
+  [dependency update process](docs/operations/dependency-updates.md).
+  Force-push only with explicit authorization.
 - Releases: the maintainer pushes a `v<version>` tag; `release.yml` runs the
   complete quality gate, builds the ZIP + SHA-256 and publishes the GitHub
   release.

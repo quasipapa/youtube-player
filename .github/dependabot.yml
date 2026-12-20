@@ -4,6 +4,10 @@ updates:
       directory: /
       schedule:
           interval: weekly
+      # Wait before proposing a new release; security updates are not delayed.
+      # See docs/architecture/decisions/0011-agent-processed-dependency-updates.md
+      cooldown:
+          default-days: 7
       groups:
           wordpress-development:
               patterns:
@@ -29,6 +33,10 @@ updates:
       directory: /
       schedule:
           interval: weekly
+      # Wait before proposing a new release; security updates are not delayed.
+      # See docs/architecture/decisions/0011-agent-processed-dependency-updates.md
+      cooldown:
+          default-days: 7
       groups:
           github-actions:
               patterns:

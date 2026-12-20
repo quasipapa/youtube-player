@@ -62,6 +62,7 @@ Coverage status means:
 | [NFR-006](../requirements/quality.md#nfr-006) | Reproducible layered quality gate | [`scripts/local-tests.sh`](../../scripts/local-tests.sh), [`scripts/ci.test.mjs`](../../scripts/ci.test.mjs), CI workflow and test suites listed above | Applicable manual cases | combined |
 | [NFR-007](../requirements/quality.md#nfr-007) | Deterministic allowlisted ZIP and checksum | [`scripts/build-zip.sh`](../../scripts/build-zip.sh) and release workflow checks | [MAN-010](manual-acceptance.md#man-010) | combined |
 | [NFR-008](../requirements/quality.md#nfr-008) | License and metadata consistency | Plugin metadata tests, version checks and release allowlist | [MAN-010](manual-acceptance.md#man-010) | combined |
+| [NFR-009](../requirements/quality.md#nfr-009) | Timely assessment and controlled merging of dependency updates | Required **CI gate**, whose contract is tested by [`scripts/ci.test.mjs`](../../scripts/ci.test.mjs) | Maintainer review of the [agent reports](../operations/dependency-updates.md#supervision-and-failure) | combined; the assessments of the agent have no automated test |
 
 Actual execution, failures, waivers and accepted residual risks belong in the
 corresponding [release audit](../audits/releases/index.md).
