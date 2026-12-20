@@ -3,7 +3,7 @@
 # file; it defines functions only. The version must match @playwright/test in
 # package.json (verified by npm run check:docs).
 
-playwright_version="1.65.1"
+playwright_version="1.66.0"
 
 # Start the browser server container and wait until it accepts connections.
 # Usage: start_playwright_server <container-name> <port>
