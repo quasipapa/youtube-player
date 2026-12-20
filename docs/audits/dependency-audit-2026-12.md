@@ -83,7 +83,7 @@ The project's style sheets and the built CSS contain none.
 Revisit when `@wordpress/scripts` uses a `cssnano` that brings `css-what` 8.1.0
 or later, or when the project's style sheets embed SVG from an untrusted source.
 
-## Follow-up: auto-dismissed alerts for `ws` and `semver`
+## Follow-up: auto-dismissed alerts with an in-range fix
 
 GitHub had closed these alerts automatically through its preset rule for
 development dependencies. `npm audit` still reported them. All updates stay
@@ -91,6 +91,7 @@ within the declared ranges; `package.json` is unchanged.
 
 | Alert | Advisory | Severity | Package | Result |
 | ---: | --- | --- | --- | --- |
+| 70 | GHSA-hvp5-3mrg-q5hg | high | `http-proxy-middleware` 4.2.1 | Fixed: 4.2.2 |
 | 72, 74 | GHSA-37g9-w4hg-h9qr | high | `ws` 8.21.0, 7.5.13 | Fixed: 8.23.2, 7.5.16 |
 | 83, 84 | GHSA-rfgr-cjwv-66j6 | medium | `semver` 7.8.5, 6.3.1 | Fixed: 7.8.6, 6.3.2 |
 
@@ -105,7 +106,8 @@ advisory affects. The reason for dismissing alerts 61, 63, 66, 67 and 68 no
 longer applies, because the vulnerable version is gone.
 
 `npm ci`, `npm ls --all` and `npm run test:local` pass, and the release ZIP is
-still byte-identical to the published v0.2.0.
+still byte-identical to the published v0.2.0. `npm audit` reports 12 moderate
+findings and none of high severity.
 
 ## Overrides review
 
