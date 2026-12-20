@@ -98,6 +98,13 @@ the result (eligible, eligible after a named adjustment, or escalated), the
 reason, the state of its checks and, for an escalation, the decision needed from
 the maintainer. In merge mode it also lists the merged pull requests.
 
+The comment appears under the maintainer's GitHub account, because the task uses
+that account's authorization. GitHub treats it as the maintainer's own activity
+and sends an email about it only if **Your own updates** is enabled in the
+[notification settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications).
+For a new escalation, the agent therefore also sends a push notification through
+the Claude app, if that is available in its environment.
+
 The agent comments only when the result differs from its previous report. An
 unchanged state produces no comment. The issue is public, so a report contains
 no secrets or personal data. Suspected vulnerabilities in this project follow
