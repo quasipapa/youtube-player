@@ -44,6 +44,7 @@ languages/               Text domain yt-playlist-player; de_DE PO editable, POT/
 tests/                   PHPUnit (tests/unit) + Playwright (e2e, responsive, accessibility)
 scripts/                 Build, CI, documentation and i18n scripts
 docs/                    Binding project documentation (entry point: docs/index.md)
+.claude/agents/          Agent role for dependency updates (process: docs/operations/dependency-updates.md)
 .github/workflows/       ci.yml (PRs and pushes to main), release.yml (tag v*)
 build/, dist/            Generated artifacts — never edit directly
 node_modules/, vendor/   Dependencies — never edit directly
