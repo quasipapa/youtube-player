@@ -105,10 +105,8 @@ jobs:
               run: npm ci
             - name: Install PHP dependencies
               run: npm run composer:install
-            - name: Start WordPress test environment
-              run: npm run env:test:start
             - name: Run formatting, lint, tests, translations and build
-              run: YTPP_WP_ENV_CONFIG=.wp-env.test.json npm run check
+              run: npm run check
             - name: Verify versions agree
               run: npm run check:versions
 
