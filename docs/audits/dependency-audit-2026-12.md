@@ -83,6 +83,30 @@ The project's style sheets and the built CSS contain none.
 Revisit when `@wordpress/scripts` uses a `cssnano` that brings `css-what` 8.1.0
 or later, or when the project's style sheets embed SVG from an untrusted source.
 
+## Follow-up: auto-dismissed alerts for `ws` and `semver`
+
+GitHub had closed these alerts automatically through its preset rule for
+development dependencies. `npm audit` still reported them. All updates stay
+within the declared ranges; `package.json` is unchanged.
+
+| Alert | Advisory | Severity | Package | Result |
+| ---: | --- | --- | --- | --- |
+| 72, 74 | GHSA-37g9-w4hg-h9qr | high | `ws` 8.21.0, 7.5.13 | Fixed: 8.23.2, 7.5.16 |
+| 83, 84 | GHSA-rfgr-cjwv-66j6 | medium | `semver` 7.8.5, 6.3.1 | Fixed: 7.8.6, 6.3.2 |
+
+`@php-wasm/node` and `@php-wasm/xdebug-bridge` pin `ws` exactly. The
+`@php-wasm/*` and `@wp-playground/*` packages below `@wordpress/env` therefore
+moved from 3.1.61 to 3.1.71.
+
+This also meets the revisit criterion for `isomorphic-git` in the
+[dependency audit for issue #147](dependency-audit-147.md). The source maps of
+`@wp-playground/storage` 3.1.71 name the bundled version 1.44.19, which no known
+advisory affects. The reason for dismissing alerts 61, 63, 66, 67 and 68 no
+longer applies, because the vulnerable version is gone.
+
+`npm ci`, `npm ls --all` and `npm run test:local` pass, and the release ZIP is
+still byte-identical to the published v0.2.0.
+
 ## Overrides review
 
 | Entry | Why it is needed | Remove when |
