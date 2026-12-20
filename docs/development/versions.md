@@ -13,7 +13,7 @@ sources and against technical references that must remain synchronized.
 | npm minimum | `11.16.0` | Local development | `package.json` |
 | Composer | `2.9.5` | Local container commands and CI PHP jobs | `scripts/composer.sh` and `.github/workflows/ci.yml` |
 | WP-CLI for translation catalogs | `2.12.0` | `npm run i18n:generate` and `npm run i18n:check` | `scripts/i18n.sh` |
-| Playwright | `1.65.1` | Browser test package, server and container image | `package.json` and `scripts/playwright-server.sh` |
+| Playwright | `1.66.0` | Browser test package, server and container image | `package.json` and `scripts/playwright-server.sh` |
 | Daily WordPress | Current stable release when provisioned | Local manual development | `.wp-env.json` |
 | Daily PHP | `8.3` | Local manual development | `.wp-env.json` |
 | Integration WordPress | `7.1` | Isolated WordPress, browser and Plugin Check tests on the current release | `.wp-env.test.json`; must equal `Tested up to` in `readme.txt` |
