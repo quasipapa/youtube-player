@@ -57,6 +57,11 @@ All remaining npm minor and patch updates share the
 `development-minor-and-patch` pull request, and all GitHub Actions updates share
 `github-actions`. Major npm updates outside the coupled groups arrive as
 individual pull requests so that breaking changes are reviewed separately.
+Dependabot proposes a new version only after the `cooldown` period in
+`.github/dependabot.yml`; security updates are not delayed
+([ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md)).
+How open pull requests are assessed and merged is defined in
+[dependency updates](dependency-updates.md).
 When a grouped update raises a package that also has an `overrides` entry,
 check whether the override is still needed and still outside every vulnerable
 range (see [setup](../development/setup.md)). Pull requests from

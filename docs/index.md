@@ -17,7 +17,7 @@ for your task. A person may use more than one role's path.
 | WordPress theme and integration developer | [Integration contracts](integrations/index.md), then the applicable theme, consent or attribute contract | Consult [architecture](architecture/overview.md), [requirements](requirements/product.md) and [coverage](testing/coverage.md) for integration work |
 | Plugin developer | [Setup](development/setup.md), [workflow](development/workflow.md), [architecture overview](architecture/overview.md) | Follow the affected [requirements and decisions](traceability.md#requirements-decisions-and-verification), [interfaces](integrations/index.md) and [coverage](testing/coverage.md) |
 | Plugin tester | [Test strategy](testing/strategy.md), [coverage matrix](testing/coverage.md) | Follow linked requirements, [automated suites](testing/automated.md) and [manual cases](testing/manual-acceptance.md); consult [release audits](audits/releases/index.md) for results |
-| Plugin maintainer / release owner | [CI](operations/ci.md), [release process](operations/releases.md), [maintenance](operations/maintenance.md) | Review [coverage gaps](testing/coverage.md), [release audits](audits/releases/index.md), [roadmap](roadmap.md) and [pre-release acceptance](operations/releases.md#pre-release-acceptance) |
+| Plugin maintainer / release owner | [CI](operations/ci.md), [release process](operations/releases.md), [maintenance](operations/maintenance.md), [dependency updates](operations/dependency-updates.md) | Review [coverage gaps](testing/coverage.md), [release audits](audits/releases/index.md), [roadmap](roadmap.md) and [pre-release acceptance](operations/releases.md#pre-release-acceptance) |
 | Plugin product owner | [Product requirements](requirements/product.md), [quality requirements](requirements/quality.md), [roadmap](roadmap.md) | Assess [ideas](ideas.md), [traceability](traceability.md), [privacy](requirements/privacy.md), [accessibility](requirements/accessibility.md) and [audit findings](audits/index.md) when deciding scope or accepting risk |
 
 ## Working with AI assistance
@@ -59,8 +59,9 @@ Binding agent instructions remain in their designated instruction files.
 - To inspect dated investigations and their evidence, use the
   [audit records](audits/).
 - To operate or release the project, read [CI](operations/ci.md),
-  [release packaging](operations/releases.md) and
-  [maintenance](operations/maintenance.md).
+  [release packaging](operations/releases.md),
+  [maintenance](operations/maintenance.md) and
+  [dependency updates](operations/dependency-updates.md).
 - As an editor, start with [block configuration](user/configuration.md),
   [appearance](user/appearance.md) and [privacy for editors](user/privacy.md).
 - As a website administrator, follow [site configuration](operations/site-configuration.md).

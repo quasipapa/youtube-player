@@ -23,7 +23,7 @@ and releases remain authoritative. Stable IDs are defined by the
 | [FR-011–FR-015](requirements/product.md#fr-011) | [layout architecture](architecture/layout.md) | [functional coverage](testing/coverage.md#functional-requirements) |
 | [NFR-PRIV-001–008](requirements/privacy.md#nfr-priv-001) | [ADR 0003](architecture/decisions/0003-deferred-youtube-loading-and-consent.md), [ADR 0004](architecture/decisions/0004-same-origin-editor-preview.md) | [privacy coverage](testing/coverage.md#privacy-requirements) |
 | [NFR-A11Y-001–008](requirements/accessibility.md#nfr-a11y-001) | [runtime architecture](architecture/runtime.md) | [accessibility coverage](testing/coverage.md#accessibility-requirements) |
-| [NFR-001–008](requirements/quality.md#nfr-001) | [development architecture](architecture/development.md), [ADR 0005](architecture/decisions/0005-layered-quality-gate.md), [ADR 0006](architecture/decisions/0006-reproducible-allowlisted-release-package.md), [ADR 0009](architecture/decisions/0009-wordpress-6-6-minimum.md), [ADR 0010](architecture/decisions/0010-verified-main-commits.md) | [quality coverage](testing/coverage.md#quality-requirements) |
+| [NFR-001–009](requirements/quality.md#nfr-001) | [development architecture](architecture/development.md), [ADR 0005](architecture/decisions/0005-layered-quality-gate.md), [ADR 0006](architecture/decisions/0006-reproducible-allowlisted-release-package.md), [ADR 0009](architecture/decisions/0009-wordpress-6-6-minimum.md), [ADR 0010](architecture/decisions/0010-verified-main-commits.md), [ADR 0011](architecture/decisions/0011-agent-processed-dependency-updates.md) | [quality coverage](testing/coverage.md#quality-requirements) |
 
 The CI optimization links [ADR 0007](architecture/decisions/0007-change-sensitive-ci.md)
 to [issue #73 evidence](audits/ci-73.md). Direct minimum-WordPress integration
@@ -42,6 +42,9 @@ The decision on Block API version 3, [IDEA-005](ideas.md#idea-005), is open in
 Automated detection of duplicated documentation for the
 [single source](documentation-policy.md#single-source) rule is collected as
 [IDEA-006](ideas.md#idea-006); it is not yet actionable.
+The agent-based processing of Dependabot pull requests
+([NFR-009](requirements/quality.md#nfr-009)) is on trial in
+[issue #176](https://github.com/quasipapa/youtube-player/issues/176).
 
 The coverage matrix owns requirement-to-test mapping and known verification
 gaps. Test suites are inventoried in [automated testing](testing/automated.md),
