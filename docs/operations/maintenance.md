@@ -87,9 +87,10 @@ Rules for `overrides` in `package.json`:
   committing it.
 
 Dated evidence for alert remediations is in the dependency audit records for
-[issue #63](../audits/dependency-audit-63.md) and
-[issue #147](../audits/dependency-audit-147.md). The latter holds the current
-removal criteria for every `overrides` entry.
+[issue #63](../audits/dependency-audit-63.md),
+[issue #147](../audits/dependency-audit-147.md) and
+[December 2026](../audits/dependency-audit-2026-12.md). The latest record holds
+the current removal criteria for every `overrides` entry.
 
 ## Release cadence and records
 
