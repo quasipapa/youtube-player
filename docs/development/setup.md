@@ -125,6 +125,11 @@ do not need to pin or configure this version themselves. Docker downloads the
 image on first use if it is not already available. Changing the Composer version
 is a reviewed project change to that script.
 
+`scripts/i18n.sh` runs WP-CLI in a pinned container for the same reason: the
+translation catalogs must be reproducible, and their content depends on the
+WP-CLI release. When changing that version, regenerate the catalogs in the same
+change and confirm that two consecutive `npm run i18n:check` runs pass.
+
 Do not edit `node_modules/`, `vendor/` or `build/`.
 
 ### Intentional dependency updates
