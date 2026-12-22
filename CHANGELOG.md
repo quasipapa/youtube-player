@@ -10,8 +10,12 @@ copies the current release into `readme.txt`.
 
 ## Unreleased
 
+## 0.2.1
+
+- Tested up to WordPress 7.2.
 - The plugin ZIP contains `CHANGELOG.md` with every release. `readme.txt`
   shows only the current release.
+- No changes to the block, its stored attributes, markup or privacy behavior.
 
 ### For developers
 
