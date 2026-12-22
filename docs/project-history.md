@@ -51,8 +51,11 @@ up-to-date pull requests and verified `main` commits.
 
 Roadmap- and idea-backed work that is still open:
 
-- [Issue #22](https://github.com/quasipapa/youtube-player/issues/22) will extract
-  the reusable plugin foundation ([RM-004](roadmap.md#rm-004)).
+- [Issue #22](https://github.com/quasipapa/youtube-player/issues/22) extracts
+  the reusable plugin foundation ([RM-004](roadmap.md#rm-004)). It is published
+  as wp-plugin-base, and the plugin is built on it since December 2026
+  ([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md));
+  reusable workflows are still open.
 - [Issue #137](https://github.com/quasipapa/youtube-player/issues/137) decides
   whether to extract the documentation schema as a reusable template
   ([RM-005](roadmap.md#rm-005), [IDEA-001](ideas.md#idea-001)).
