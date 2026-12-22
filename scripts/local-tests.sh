@@ -3,12 +3,12 @@
 # Complete local quality gate: isolated WordPress environment, source gate,
 # Plugin Check and all Playwright suites. After a successful run the WordPress
 # test environment is stopped; after a failure it is left running for
-# inspection. Set YTPP_KEEP_WP_ENV=1 to keep it running after success as well.
+# inspection. Set WPPB_KEEP_WP_ENV=1 to keep it running after success as well.
 
 set -eu
 
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-container_name="ytpp-playwright-local-$$"
+container_name="wppb-playwright-local-$$"
 base_url=http://localhost:8889
 environment_started=0
 playwright_started=0
@@ -34,8 +34,8 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 stop_environment() {
-	if [ "${YTPP_KEEP_WP_ENV:-0}" = 1 ]; then
-		printf '%s\n' "YTPP_KEEP_WP_ENV=1: the WordPress test environment keeps running at $base_url. Stop it with: npm run env:test:stop"
+	if [ "${WPPB_KEEP_WP_ENV:-0}" = 1 ]; then
+		printf '%s\n' "WPPB_KEEP_WP_ENV=1: the WordPress test environment keeps running at $base_url. Stop it with: npm run env:test:stop"
 	else
 		npm run env:test:stop
 	fi

@@ -6,7 +6,6 @@ const editorialFiles = new Set( [
 	'AGENTS.md',
 	'README.md',
 	'SECURITY.md',
-	'ANFORDERUNGEN-UND-UMSETZUNGSPLAN.md',
 	'.github/pull_request_template.md',
 	'.github/ISSUE_TEMPLATE/config.yml',
 	'.github/ISSUE_TEMPLATE/bug-report.yml',

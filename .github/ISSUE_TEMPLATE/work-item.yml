@@ -39,7 +39,7 @@ body:
       attributes:
           label: Related documentation IDs
           description: List related RM-, IDEA-, FR-, NFR- or ADR identifiers, or write "None yet".
-          placeholder: RM-002, NFR-006, ADR 0005
+          placeholder: RM-001, NFR-001, ADR 0001
     - type: textarea
       id: documentation_impact
       attributes:

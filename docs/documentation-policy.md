@@ -1,8 +1,27 @@
+---
+scope: project
+---
+
 # Documentation policy
 
 This policy defines how project knowledge is recorded and kept current. It
 applies to product code, documentation, development tooling, tests and
 operations.
+
+## Documentation scopes
+
+Projects generated from wp-plugin-base distinguish two scopes:
+
+- **project scope** — this `docs/` tree and the project's root files. It is
+  the authoritative documentation of _this_ plugin and carries
+  `scope: project` frontmatter.
+- **base scope** — documentation of wp-plugin-base itself (architecture,
+  ADRs, changelog). It lives in the base repository under `template-docs/` and
+  is referenced by link, never copied here; it carries `scope: base`.
+
+`npm run check:docs` enforces the scope markers. `docs/using-the-base/` is the
+exception: those guides are project-scope and base-managed, so base upgrades
+refresh them automatically.
 
 ## Audience and objective
 
@@ -24,8 +43,10 @@ that merely happens to exist is not automatically a requirement.
 - `requirements/` contains accepted, testable obligations.
 - `architecture/` describes boundaries, components, flows and decisions.
 - `user/` serves editors: visible controls, their location, effects and messages.
+  Create it when the plugin has editor-facing controls beyond the block itself.
 - `integrations/` owns public contracts for theme and adapter developers:
-  attributes, CSS properties, PHP filters and JavaScript events.
+  attributes, CSS properties, PHP filters and JavaScript events. Create it when
+  the plugin offers such a contract.
 - Site configuration in `operations/` serves website administrators.
 - `development/` contains reproducible setup and contribution procedures.
 - `testing/strategy.md` defines verification layers and their purpose.
@@ -36,8 +57,6 @@ that merely happens to exist is not automatically a requirement.
   execution results.
 - `audits/` contains dated investigations and evidence, not current policy.
 - `operations/` describes CI, releases, support and maintenance.
-- `operations/agents/` contains provider-neutral tasks for AI agents and the
-  configuration for starting them.
 - `ideas.md` preserves uncommitted possibilities and open questions.
 - `roadmap.md` describes desired outcomes and sequencing, not task checklists.
 - `traceability.md` is a navigation index; linked source documents remain
@@ -45,11 +64,27 @@ that merely happens to exist is not automatically a requirement.
 - GitHub issues are the actionable backlog, milestones are mutable release
   scope, and GitHub releases are immutable evidence of delivery.
 
+Every other document listed here exists from the start, at least as a short
+skeleton.
+
+A plugin's own kinds of documents, such as agent procedures or a project
+history, get their role in the section "Plugin-specific documents" of the
+[documentation index](index.md), not here: this policy is managed by the base
+and replaced by its upgrades.
+
 ## Single source
 
-Each rule, procedure, interface and decision has exactly one owning document,
-chosen by the document roles above. Other documents give at most a sentence of
-context and link to the owner. A change of the rule is then a one-place edit.
+Each rule, procedure, interface, decision and list of facts (versions,
+alerts, settings, paths) has exactly one owning document, chosen by the
+document roles above. Other documents give at most a sentence of context and
+link to the owner. A change is then a one-place edit.
+
+Before you write such content, search the repository for its key terms, such
+as a package name, an advisory ID or a setting. If an owner exists, change the
+owner and link to it.
+
+When you move content to a new owner, the same change replaces every old copy
+with a link. The new owner and the old copy never ship side by side.
 
 Executable configuration, such as workflows, scripts and configuration files,
 is authoritative for what runs. Its owning document describes the contract.
@@ -57,16 +92,15 @@ Code comments link to that document instead of restating the rule.
 
 These are not duplicates:
 
-- Dated records (`audits/`, release audits and `project-history.md`) keep the
-  facts and values of their date, even after the current rule changes.
+- Dated records in `audits/` keep the facts and values of their date, even
+  after the current rule changes.
 - Requirements, ADRs and audits may keep exact version values as defined under
   [required reconstruction detail](#required-reconstruction-detail).
 - The pull request template is the executable form of the pull request
   questions under [change workflow and ownership](#change-workflow-and-ownership).
 
-When a change would restate a rule that another document owns, link to the
-owner instead. When you find a duplicate, consolidate it into the owning
-document, replace the copies with links and leave dated records unchanged.
+When you find a duplicate, consolidate it into the owning document, replace
+the copies with links and leave dated records unchanged.
 
 ## Stable identifiers
 
@@ -98,7 +132,7 @@ Roadmap statuses are `planned`, `in progress`, `delivered`, `deferred` or
 evidence say `Accepted – documented retrospectively`. When a later ADR replaces
 only part of an earlier one, the earlier ADR keeps its status and names the
 replaced part, for example `Accepted; the WordPress minimum is superseded by
-ADR 0009`. Record one decision per ADR so that partial supersession stays rare.
+ADR 0004`. Record one decision per ADR so that partial supersession stays rare.
 
 Do not delete an idea when it is formalized or rejected. Keep a short record and
 link its outcome. Large inactive collections may move to an archive while their
@@ -152,7 +186,7 @@ matrix instead of copying current version numbers.
 ## Change workflow and ownership
 
 The product owner decides product intent, priority, release commitments, legal
-assessment and acceptance of significant trade-offs. Codex or another
+assessment and acceptance of significant trade-offs. An AI agent or another
 contributor may inventory changes, draft requirements and ADRs, update links,
 maintain traceability, identify drift and prepare verification. Significant
 product or architecture decisions remain subject to human review.
@@ -164,8 +198,9 @@ Every pull request answers:
 - Is an architectural decision added or superseded?
 - Does the change affect an idea, roadmap outcome or target release?
 - Do setup, tests, operations or user guidance change?
-- Does the change restate a rule that another document owns? If so, link to the
-  owner instead ([single source](#single-source)).
+- Does the change restate a rule or list that another document owns, or leave
+  an old copy behind? If so, link to the owner instead
+  ([single source](#single-source)).
 - If no documentation changes are needed, why not?
 
 Documentation changes ship with the code or workflow change they describe. A
@@ -183,26 +218,25 @@ procedure and observable expected results. State any material limitation of the
 case. Coverage status describes the available verification methods, not whether
 a particular release passed them.
 
-| Change | Documents to review or update |
-| --- | --- |
-| Observable product or integration behavior | Requirements, affected editorial guidance or integration contracts, architecture, coverage and traceability |
-| Requirement added, changed, deprecated or retired | Requirement source, coverage and traceability |
-| Architectural boundary or consequential decision | Architecture overview or runtime, ADRs, affected requirements and traceability |
-| Automated suite or verification responsibility | Automated testing inventory, coverage and development workflow when commands change |
-| Manual acceptance scope or expected result | Manual acceptance cases and coverage |
-| Known verification gap opened or closed | Coverage, related idea or issue, and affected requirement where its claim changes |
-| Setup, tool, platform or test-environment version | Executable configuration, version matrix, setup and affected operations documentation |
-| CI, packaging or release process | Development architecture, operations documentation and affected ADRs |
-| Release candidate accepted or published | Release audit, roadmap delivery link, traceability and release notes |
-| Dated investigation or risk decision | Audit record and the current policy or procedure that links to it |
-| Idea accepted, rejected or scheduled | Idea register, roadmap, related requirements and traceability |
-| Issue, milestone or delivery relationship changes | Traceability and the owning idea, roadmap or requirement entry |
-| Support or security process changes | Maintenance, SECURITY.md and affected user or release guidance |
-| Separate MCP investigation changes | MCP documentation and its local index |
-| Document added, moved, renamed or retired | Documentation index, affected links and document roles in this policy |
-| Document audience or entry point changes | Role-based reading paths and question-based navigation in index.md |
-| Historical fact corrected | Dated record or project history with the correction's source; preserve the original scope and date |
-| Documentation ownership or validation rules change | This policy, documentation checks and affected contribution guidance |
+| Change                                             | Documents to review or update                                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Observable product or integration behavior         | Requirements, affected editorial guidance or integration contracts, architecture, coverage and traceability |
+| Requirement added, changed, deprecated or retired  | Requirement source, coverage and traceability                                                               |
+| Architectural boundary or consequential decision   | Architecture overview or runtime, ADRs, affected requirements and traceability                              |
+| Automated suite or verification responsibility     | Automated testing inventory, coverage and development workflow when commands change                         |
+| Manual acceptance scope or expected result         | Manual acceptance cases and coverage                                                                        |
+| Known verification gap opened or closed            | Coverage, related idea or issue, and affected requirement where its claim changes                           |
+| Setup, tool, platform or test-environment version  | Executable configuration, version matrix, setup and affected operations documentation                       |
+| CI, packaging or release process                   | Development architecture, operations documentation and affected ADRs                                        |
+| Release candidate accepted or published            | Release audit, roadmap delivery link, traceability and release notes                                        |
+| Dated investigation or risk decision               | Audit record and the current policy or procedure that links to it                                           |
+| Idea accepted, rejected or scheduled               | Idea register, roadmap, related requirements and traceability                                               |
+| Issue, milestone or delivery relationship changes  | Traceability and the owning idea, roadmap or requirement entry                                              |
+| Support or security process changes                | Maintenance, SECURITY.md and affected user or release guidance                                              |
+| Document added, moved, renamed or retired          | Documentation index, affected links and document roles (this policy or the index)                           |
+| Document audience or entry point changes           | Role-based reading paths and question-based navigation in index.md                                          |
+| Historical fact corrected                          | Dated record or project history with the correction's source; preserve the original scope and date          |
+| Documentation ownership or validation rules change | This policy, documentation checks and affected contribution guidance                                        |
 
 Actual test executions, failures, waivers and accepted residual risks belong in
 a dated audit record. Reusable testing documents contain procedures and expected
@@ -212,8 +246,7 @@ results only.
 
 For documentation changes, check Markdown structure, internal paths, stable
 anchors and traceability references with `npm run check:docs`. The documentation
-job runs in every CI class, including full product checks. See
-[ADR 0007](architecture/decisions/0007-change-sensitive-ci.md) and the
+job runs in every CI class, including full product checks. See the
 [CI contract](operations/ci.md).
 
 Before a release, reconcile:
@@ -228,10 +261,9 @@ acceptance records and links to source or release artifacts.
 
 ## Reuse and OpenSpec
 
-The schema is being proven in this repository before extraction. A future
-technology-neutral template and Codex skill are tracked as
-[IDEA-001](ideas.md#idea-001). OpenSpec is not a second requirement source in
-this project; a bounded evaluation is tracked as [IDEA-002](ideas.md#idea-002).
+This documentation schema originates from the
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base) template. Do not
+introduce a second requirement source (e.g. OpenSpec) without a dedicated ADR.
 
 ## Audience and content placement
 

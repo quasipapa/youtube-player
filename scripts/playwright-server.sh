@@ -1,9 +1,10 @@
 # shellcheck shell=sh
 # Shared Playwright browser server for the local quality gates. Source this
-# file; it defines functions only. The version must match @playwright/test in
-# package.json (verified by npm run check:docs).
+# file after setting project_root; it defines functions only. The server must
+# run the version of the test package; Playwright refuses to connect across
+# minor versions.
 
-playwright_version="1.66.0"
+playwright_version=$(node -p "require('$project_root/package.json').devDependencies['@playwright/test']")
 
 # Start the browser server container and wait until it accepts connections.
 # Usage: start_playwright_server <container-name> <port>

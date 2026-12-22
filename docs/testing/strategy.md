@@ -1,55 +1,78 @@
+---
+scope: project
+---
+
 # Test strategy
 
-The quality model uses the cheapest reliable layer for each risk and keeps a
-manual layer for external services and human perception.
+Each risk is tested on the cheapest layer that verifies it reliably. A manual
+layer remains for external services and human perception.
 
-| Layer | Purpose | Main entry point |
+| Layer | Purpose | Entry point |
 | --- | --- | --- |
-| Formatting/static analysis | source consistency, PHP compatibility and standards | `npm run check` |
-| PHP unit tests | parsing, sizing, rendering and preview logic | `npm run test:php` |
-| Vitest jsdom project | unit tests with DOM doubles, fake timers and module resets | `npm run test:js` |
-| Vitest Browser Mode | isolated React component tests in real Chromium | `npm run test:js:browser` |
-| WordPress integration | registration, persistence and public privacy gate on the current WordPress release | `npm run test:local` |
-| WordPress minimum integration | Plugin Check and WordPress E2E (editor script loading, registration, persistence, privacy gate) on the declared WordPress/PHP minimum | `npm run test:minimum` |
-| Plugin Check | production package policy checks | `npm run test:plugin-check` |
-| Playwright | WordPress E2E, responsive and accessibility behavior | `npm run test:browser` |
-| Manual acceptance | real YouTube, screen reader, themes and site consent manager | [manual checklist](manual-acceptance.md) |
+| Formatting, lint and static analysis | Consistent sources, coding standards and compatibility with the PHP minimum | `npm run check` |
+| PHPUnit | PHP logic: parsing, validation, rendering | `npm run test:php` |
+| Vitest jsdom project | JavaScript logic and DOM code with test doubles, fake timers and module resets | `npm run test:js` |
+| Vitest Browser Mode project | React components rendered in real Chromium | `npm run test:js:browser` |
+| Playwright | WordPress E2E in the editor and on the frontend; responsive and accessibility behavior | `npm run test:browser` |
+| Plugin Check | The rules of the WordPress plugin directory for the files of the ZIP | `npm run test:plugin-check` |
+| Complete local gate | All layers above; Plugin Check and Playwright against the integration WordPress, the `Tested up to` release | `npm run test:local` |
+| Minimum lane | WordPress E2E and Plugin Check on the declared WordPress and PHP minimums | `npm run test:minimum` |
+| Manual acceptance | External services, assistive technology, themes and visual judgement | [manual acceptance](manual-acceptance.md) |
 
-- Unit and browser doubles must not be represented as proof that YouTube content
-  is available.
-- Axe checks plugin-owned DOM but not the third-party iframe and is not a
-  complete accessibility assessment.
-- Static PHP checks support the declared PHP minimum. The isolated WordPress
-  environment runs the current WordPress release with the configured
-  integration PHP version; the minimum-platform environment runs the declared
-  WordPress and PHP minimums.
-- Current environment boundaries are listed in the
-  [version matrix](../development/versions.md).
-- JavaScript tests run on Vitest 5 through `wp-scripts test-unit-js` with the
-  project-owned `vitest.config.mjs`. Tests import `describe`, `it`, `expect`
-  and `vi` explicitly; JSX-bearing sources use `.jsx`. ESLint rules for tests
-  come from `@vitest/eslint-plugin`.
-- The Vitest config defines two projects (pilot outcome of
-  [issue #80](https://github.com/quasipapa/youtube-player/issues/80)):
-  - **jsdom** (`npm run test:js`): logic and DOM-controller tests that rely on
-    fake timers, `localStorage`, module resets (`vi.resetModules` + dynamic
-    import) and the console guard in `tests/vitest/setup.js`. Style imports
-    are mocked (`tests/vitest/style-mock.js`).
-  - **browser** (`npm run test:js:browser`): files matching
-    `src/**/*.browser.test.{js,jsx}`, executed in real Chromium through the
-    Playwright provider (`@vitest/browser-playwright`). Currently the editor
-    component suite `src/edit.browser.test.jsx`. The browser server is taken
-    from `PW_TEST_CONNECT_WS_ENDPOINT` when set (the Docker server used by
-    `scripts/local-tests.sh`), otherwise Vitest launches a local Chromium.
-    Real styles load in this project; only the React cleanup setup applies.
-  - `@playwright/test` remains the runner for WordPress, frontend,
-    responsive and accessibility end-to-end tests; no E2E scenario was moved.
-- Pilot comparison: the 12 editor component tests passed in jsdom (part of the
-  ~2.5 s jsdom run) and in real Chromium (5.5 s wall time including browser
-  start, 0.12 s test time). The jsdom project stays the default for `test:js`
-  and CI's JavaScript job; the browser project runs via `test:js:browser`
-  inside `npm run test:local`, reusing the existing Playwright Docker server.
-  Decision: component rendering tests live in Browser Mode, timer- and
-  module-state-heavy controller tests stay in jsdom.
-- Requirement-level test responsibility and known gaps are maintained in the
-  [coverage matrix](coverage.md).
+Which suite lives where is in [automated verification](automated.md); which
+requirement each verifies, and the known gaps, are in the
+[coverage matrix](coverage.md). The [version matrix](../development/versions.md)
+lists the platforms of each environment.
+
+## Vitest projects
+
+JavaScript tests run on Vitest through `wp-scripts test-unit-js`, configured in
+`vitest.config.mjs`. Tests import `describe`, `it`, `expect` and `vi`
+explicitly; files that contain JSX end in `.jsx`. The ESLint rules for tests
+come from `@vitest/eslint-plugin` in `eslint.config.cjs`; keep it in step with
+`vitest.config.mjs` when the test tooling changes. The configuration defines two
+projects:
+
+- **jsdom** (`npm run test:js`): logic and DOM tests that rely on fake timers,
+  `localStorage`, module resets (`vi.resetModules` and a dynamic import) or
+  mocked WordPress packages. Style imports are replaced by
+  `tests/vitest/style-mock.js`; `tests/vitest/setup.js` provides the browser
+  globals that WordPress packages expect and fails a test on unexpected console
+  output. CI's JavaScript job runs this project.
+- **browser** (`npm run test:js:browser`): the `*.browser.test.*` files (see
+  [automated verification](automated.md)), run in real Chromium through the
+  Playwright provider, with real styles. It connects to the browser server in
+  `PW_TEST_CONNECT_WS_ENDPOINT` when set, as in the complete local gate;
+  otherwise Vitest starts a local Chromium.
+
+Component rendering tests belong in the browser project; tests that depend on
+timers or module state stay in jsdom. Playwright, not Vitest, runs the WordPress,
+frontend, responsive and accessibility end-to-end tests.
+
+## Limits
+
+- Test doubles in unit and component tests do not prove that an external
+  service, such as an embedded player or an API, is available or behaves as
+  assumed. Manual acceptance covers that.
+- Automated accessibility checks with axe cover the plugin's own markup, not
+  third-party iframes, and are no complete accessibility assessment.
+- Static PHP checks verify compatibility with the declared PHP minimum. Only
+  the minimum lane runs the plugin on the minimum WordPress, and only with its
+  WordPress E2E suite.
+
+## Plugin Check
+
+`npm run test:plugin-check` checks the files that go into the ZIP. Every error
+and every warning fails the gate. Plugin Check itself exits successfully even
+when it reports errors, so `scripts/plugin-check.sh` reads its output: it
+passes on the success line or on a result table without rows, which Plugin
+Check prints when all findings carry ignored codes. Codes that do not apply to plugins built on
+wp-plugin-base are ignored there, each with its reason. Plugin Check's own
+notice that translations were loaded too early is no finding and does not
+fail the gate.
+
+Plugin Check does not read the configured prefix. It guesses the prefix from
+the names the plugin declares and ignores a candidate that occurs only once.
+Give constants the PHP prefix in upper case (`namespace` in
+`plugin.config.json`), so that functions, variables and constants share one
+prefix.

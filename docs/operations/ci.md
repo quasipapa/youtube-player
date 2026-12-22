@@ -1,145 +1,184 @@
-# Continuous integration
+---
+scope: project
+---
 
-`.github/workflows/ci.yml` runs for every pull request and every push to `main`.
-For pull requests, concurrency is scoped to workflow and ref, and a newer run
-cancels the outdated one. Pushes to `main` and manual dispatches run in their own
-group per commit and are never cancelled, so every merge commit is verified
-([ADR 0010](../architecture/decisions/0010-verified-main-commits.md)). Default
-permission is read-only repository contents.
+# CI
 
-## Version sources
+`.github/workflows/ci.yml` runs on every pull request, every push to `main` and
+on manual dispatch. Its default permission is read-only access to the
+repository contents.
 
-The development documentation does not configure CI. Executable files remain
-authoritative. The current values, their owners and their use in local, CI and
-release environments are listed once in the
-[project version matrix](../development/versions.md).
+A new push to a pull request cancels the run of its previous commit. Every
+commit on `main` and every manual dispatch gets its own run, so merges in quick
+succession do not cancel each other and each merge commit is verified.
 
-Some values must occur in more than one executable configuration. The
-documentation check verifies those coupled values and the matrix. Version
-changes follow the
-[intentional update procedure](../development/setup.md#intentional-dependency-updates).
+Several jobs have the step **Initialize the template with the example values**.
+In the wp-plugin-base repository it turns the template into its example plugin
+before the checks; in a plugin it does nothing, because the plugin is already
+initialized. Everything else runs directly on the project tree.
 
 ## Change classes and jobs
 
-Every PR starts the workflow. `scripts/classify-changes.mjs` compares the complete
-PR diff from the merge base to its head. Rename detection is disabled so both
-old and new paths are considered. Empty diffs, unavailable comparison data and
-unknown paths select `full`. Mixed changes use the strongest applicable class.
-The event's base SHA must match the fetched target branch. A stale SHA after
-retargeting or a moving base selects full CI rather than comparing the wrong diff.
+The job **Classify changes** (`scripts/classify-changes.mjs`) compares the
+complete diff of a pull request, from the merge base to its head, and selects
+one class:
 
-| Class | Explicit allowlist | Required checks |
+| Class | Paths | Jobs besides Classify changes |
 | --- | --- | --- |
-| `docs-only` | Markdown under `docs/`; root `AGENTS.md`, `README.md`, `SECURITY.md` and the project-plan Markdown; the current PR template and the three current issue-template YAML files | Documentation and CI contract tests |
-| `metadata` | `readme.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md` | Documentation and CI contract tests; production build, version/license metadata, package contents and SHA-256 |
-| `full` | Every other path, including unknown paths | Documentation and all existing source, integration and artifact checks |
+| `docs-only` | Markdown files under `docs/`; `AGENTS.md`, `README.md` and `SECURITY.md` in the root; the pull request template and the three issue-template files | Documentation |
+| `metadata` | `readme.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md` | Documentation, Metadata delivery checks |
+| `full` | Every other path, including unknown ones | Documentation and every job of the full suite |
 
-`docs/mcp/*.toml`, executable files, block metadata, dependency manifests and
-locks, scripts, workflows and checker configuration select `full`. The plugin
-bootstrap remains code even when only its version declaration changes.
-Translation catalogs also select `full`: their reproducibility check uses
-WordPress CLI and must verify PO, MO and JSON consistency. They cannot safely
-use the bounded metadata path with the current tooling.
-The executable allowlist is authoritative; adding a path requires review and
-classification tests.
+- Mixed changes get the strongest class of their paths.
+- Rename detection is off, so the old and the new path of a move both count.
+- An empty diff, a path with an empty, `.` or `..` segment, and a failed
+  comparison select `full`. The comparison fails, for example, when the base
+  commit of the event differs from the fetched target branch after a
+  retargeting.
+- Pushes to `main` and manual dispatches always select `full`, and so does the
+  label `ci:full` (see [full override](#final-gate-and-full-override)).
 
-The **Documentation** job runs independently for every class because
-documentation is part of the product. `npm run check:docs` checks selected
-Markdown rules, parsed inline/reference links and images, GitHub heading anchors,
-explicit anchors, stable IDs, roadmap/idea traceability, ADR numbering/indexing,
-coverage links and the version matrix. It ignores fenced examples and does not
-request external URLs. `npm run test:ci` exercises classification, the final gate,
-Markdown parsing and delivery failure cases using temporary local fixtures.
+The lists in the script are authoritative. A path added to them needs a test in
+`scripts/ci.test.mjs`.
 
-The **Metadata delivery checks** job installs locked npm dependencies, runs
-`npm run check:versions`, `npm run plugin:zip` and `npm run check:package`.
-It uses Node.js and Python's standard ZIP library, without Composer, PHP matrix,
-WordPress, browser or Plugin Check setup. The shared
-`scripts/check-delivery.mjs` also validates full CI and releases. The package
-script includes third-party notices alongside the runtime files.
+**Documentation** runs for every class, because the documentation is part of
+the product. It runs `npm run check:docs` and `npm run test:ci`:
 
-The following jobs run for `full`:
+- `check:docs` checks the Markdown rules, local links and their anchors,
+  explicit anchors and stable IDs, the scope markers, ADR numbering and index,
+  the references of the traceability and coverage documents, the
+  [version matrix](../development/versions.md) against the configuration and
+  the changelog in `readme.txt` against `CHANGELOG.md`. It ignores fenced
+  examples and does not request external URLs.
+- `test:ci` runs the Node.js tests in `scripts/*.test.mjs`: change classes, the
+  final gate, Markdown parsing, delivery checks, the readme changelog and the
+  upgrade machinery, with temporary local fixtures. A plugin adds its own tests
+  there.
 
-- **Build and version** uses the configured runner and Node.js version, `npm ci`,
-  the pinned Composer and WP-CLI containers; it runs `npm run check` and
-  verifies package, plugin header, PHP constant and readme versions agree.
-- **PHP matrix** installs locked Composer dependencies on the configured
-  compatibility boundaries and runs Composer lint and unit tests without
-  coverage.
-- **JavaScript and CSS** installs locked npm dependencies and runs JS, SCSS and
-  the project-configured Vitest checks through `wp-scripts test-unit-js`.
-- **WordPress integration, E2E and Plugin Check** runs `npm run test:local` on
-  the current WordPress release from `.wp-env.test.json`.
+**Metadata delivery checks** installs the locked npm packages and runs
+`npm run check:versions`, `npm run plugin:zip` and `npm run check:package`,
+without Composer, PHP, WordPress, browsers or Plugin Check.
+`scripts/check-delivery.mjs`, which the two checks run, also serves the full
+suite and releases.
+
+The full suite:
+
+- **Build and version** runs `npm run check` and `npm run check:versions`.
+- **PHP** runs the PHP lint and unit tests on each version of the CI PHP
+  matrix, without coverage.
+- **JavaScript and CSS** runs `npm run lint:js`, `npm run lint:css` and
+  `npm run test:js`.
+- **WordPress integration, E2E and Plugin Check** runs `npm run test:local`
+  on the integration WordPress, which is the version that `readme.txt`
+  declares as `Tested up to`.
 - **WordPress minimum integration** runs `npm run test:minimum`: Plugin Check
-  and the WordPress E2E suite against the declared WordPress and PHP minimums
-  from `.wp-env.minimum.json`.
-- **Upload CI plugin artifact** depends on the documentation and full source jobs. It receives
-  `actions: write`, builds runtime assets, stages the runtime allowlist, creates
-  a ZIP and checksum, and retains them for three days.
+  and the WordPress E2E suite in `tests/e2e/` on exactly the declared WordPress
+  and PHP minimums. It fails if `tests/e2e/` contains no test.
+- **Upload CI plugin artifact** runs when every other job of the suite has
+  passed. It builds the ZIP and keeps `dist/<slug>.zip` and its checksum as a
+  workflow artifact for three days; it fails if either file is missing. The
+  artifact is a review aid, not a release. It is the only job with
+  `actions: write`.
 
-A failure in any prerequisite prevents artifact publication. The artifact is a
-review aid, not a GitHub release. Action revisions are pinned by commit hash;
-updates require normal dependency review.
+In both WordPress jobs, every Plugin Check error or warning fails the run; see
+the [test strategy](../testing/strategy.md#plugin-check). The
+[version matrix](../development/versions.md) lists the versions of every job.
 
-The parallel jobs, their synchronization before artifact creation and the
-separate release path are shown in the
-[delivery architecture sequence](../architecture/development.md#delivery-architecture).
-The diagram is maintained there to avoid a second representation of the same
-workflow drifting out of date.
+Actions are pinned to a commit SHA, with the version as a comment. Dependabot
+proposes their updates; see [maintenance](maintenance.md#dependency-updates).
+Releases run in a separate workflow; see [releases](releases.md).
 
 ## Final gate and full override
 
-**CI gate** always evaluates all prerequisite results. Classification and
-documentation must succeed. Jobs required for the selected class must succeed;
-unneeded jobs must be deliberately skipped. Failures, cancellations, missing
-results and unknown classes fail the gate. A failed docs check therefore also
-blocks a full run. This contract is recorded in
-[ADR 0007](../architecture/decisions/0007-change-sensitive-ci.md).
+**CI gate** (`scripts/ci-gate.mjs`) is the only required check. It always runs
+and reads the results of every other job: each job that the class requires must
+have succeeded, and each other job must have been skipped. A failed, cancelled
+or missing result, or an unknown class, fails the gate. A failed documentation
+check therefore blocks a `full` run as well.
 
-Add the PR label `ci:full` to force full CI. Label addition and removal trigger
-a new run, as do pushes and PR edits, including a change of base branch. This
-ensures retargeting a PR cannot reuse a classification for a different diff.
-The label only escalates checks. Manual `CI` workflow
-dispatches and pushes to `main` always select `full`. Dispatch against the PR's
-branch to verify that exact head with all checks. No commit-message skip is used.
+To run the full suite on a pull request whatever its paths, add the label
+`ci:full`. The label only escalates. Adding or removing it starts a new run, as
+do pushes and edits of the pull request, including a change of its base branch,
+so a retargeted pull request is never judged by the classification of another
+diff. `gh workflow run ci.yml --ref <branch>` runs the full suite on the head of
+a branch. No commit message skips CI.
+
+## Protecting main
+
+The documentation and the workflows treat **CI gate** as required, but a new
+repository does not enforce it. Repository administrators can add the ruleset
+that wp-plugin-base uses for itself: changes reach `main` only through a pull
+request with a passing **CI gate** on an up-to-date branch, review conversations
+are resolved, and force-pushes and deletion are blocked, for administrators too.
+The commands also enable the deletion of merged branches and create the
+`ci:full` label.
+
+```bash
+gh api --method POST repos/<owner>/<repo>/rulesets --input - <<'JSON'
+{
+  "name": "Protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [{ "context": "CI gate", "integration_id": 15368 }]
+      }
+    }
+  ]
+}
+JSON
+gh api --method PATCH repos/<owner>/<repo> -f delete_branch_on_merge=true
+gh label create ci:full --repo <owner>/<repo> --force --color B60205 \
+  --description "Run the full CI suite whatever the changed paths"
+```
+
+`integration_id` 15368 is GitHub Actions. Rulesets on private repositories need
+a paid GitHub plan. Run the commands after the first push, once **CI gate** has
+run on `main`. `--force` updates the label if it exists.
 
 ## Merging and main verification
 
-The `Protect main` ruleset requires **CI gate** and requires the pull request
-branch to be up to date with `main` before merging. When several pull requests
-are open, merge them one at a time:
+The ruleset requires a passing **CI gate** on a branch that is up to date with
+`main`. When several pull requests are open, merge them one at a time:
 
 1. Merge a pull request whose **CI gate** passed on the current `main`.
-2. Update each remaining pull request (`gh pr update-branch <n>`, or
-   `@dependabot rebase` for Dependabot pull requests) and wait for its new
-   **CI gate** result before merging it.
-3. Confirm the `main` run of each merge commit; it is never cancelled by a later
-   merge.
+2. Update each remaining pull request (`gh pr update-branch <n>`, or the comment
+   `@dependabot rebase` on a Dependabot pull request) and wait for its new
+   **CI gate** before merging it.
+3. Check the run of each merge commit on `main`; a later merge does not cancel
+   it.
 
-The repository setting **Automatically delete head branches** is enabled, so
-GitHub deletes a pull request's branch, including a Dependabot branch, when the
-pull request is merged. Branches of pull requests that are closed without a
-merge remain and are deleted manually once their change is superseded.
+GitHub deletes the branch of a merged pull request, including a Dependabot
+branch. Branches of pull requests closed without a merge stay; delete them once
+their change is superseded.
 
-Lockfile-heavy Dependabot updates are grouped (see
-[maintenance](maintenance.md#dependency-and-compatibility-review)) to keep the
-number of serial update cycles small. A merge queue would automate this order
-but is unavailable for this user-owned repository. The rationale is recorded in
-[ADR 0010](../architecture/decisions/0010-verified-main-commits.md); stacked pull
-requests follow the
-[development workflow](../development/workflow.md#change-completion).
+### Stacked pull requests
 
-## Required-check migration
+A pull request may target another feature branch when it depends on that
+change. Deleting a branch through the API or a merge command closes the pull
+requests that target it instead of retargeting them. Merge a stack from the
+bottom:
 
-The required status in `Protect main` is **CI gate**, bound to GitHub Actions.
-Migration is performed after successful full and probe runs: snapshot
-`Protect main`, verify all gate dependencies, then replace the six existing
-required contexts with `CI gate`, preserving all other rules and the lack of
-bypass actors. Read the ruleset back and verify a failing docs probe cannot
-merge. Keep the individual checks enforced until this migration is ready.
-Record the actual migration and probe links in the
-[issue #73 audit](../audits/ci-73.md). Do not mark migration complete merely
-because the workflow YAML has changed.
+1. Retarget the dependent pull request to `main` (`gh pr edit <n> --base main`)
+   before merging the one below it.
+2. Merge the lower pull request. GitHub deletes its branch; step 1 ensures that
+   no open pull request still targets it.
 
-Tag-triggered publication is a separate workflow documented under
-[releases](releases.md).
+Bring the dependent branch up to date with a merge from `main`; a rebase would
+need a force-push.

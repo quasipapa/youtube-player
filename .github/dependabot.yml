@@ -5,7 +5,6 @@ updates:
       schedule:
           interval: weekly
       # Wait before proposing a new release; security updates are not delayed.
-      # See docs/architecture/decisions/0011-agent-processed-dependency-updates.md
       cooldown:
           default-days: 7
       groups:
@@ -13,7 +12,7 @@ updates:
               patterns:
                   - '@wordpress/*'
           # markdownlint-cli pins markdownlint and markdown-it to narrow ranges,
-          # and markdown-it is also an override; update them together.
+          # and markdown-it is declared directly; update them together.
           markdown-tooling:
               patterns:
                   - 'markdownlint'
@@ -34,7 +33,6 @@ updates:
       schedule:
           interval: weekly
       # Wait before proposing a new release; security updates are not delayed.
-      # See docs/architecture/decisions/0011-agent-processed-dependency-updates.md
       cooldown:
           default-days: 7
       groups:
