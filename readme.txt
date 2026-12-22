@@ -4,7 +4,7 @@ Tags: youtube, playlist, video, block, privacy
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ Playlist input and privacy controls are available in the block settings sidebar,
 and the editor displays a preview for valid input. Full navigation is being added
 incrementally.
 
-Version 0.2.0 is an Alpha release. It is under active development and is not
+Version 0.2.1 is an Alpha release. It is under active development and is not
 intended as a promise of production readiness. Review the privacy, accessibility
 and compatibility documentation before using it on a public site.
 
@@ -37,15 +37,11 @@ protection. A valid playlist loads a youtube-nocookie.com preview in the editor.
 
 == Changelog ==
 
-= 0.2.0 =
+= 0.2.1 =
 
-* Requires WordPress 6.6 or later. The block editor part needs the
-  react-jsx-runtime script that WordPress ships from version 6.6.
-* Migration: update WordPress to 6.6 or later before installing this version.
-  On WordPress 6.1 to 6.5, the block could not be inserted or edited with
-  version 0.1.0. Frontend output of existing posts is unaffected and needs no
-  change.
-* No new features and no changes to block attributes, markup or privacy
-  behavior.
+* Tested up to WordPress 7.2.
+* The plugin ZIP contains `CHANGELOG.md` with every release. `readme.txt`
+  shows only the current release.
+* No changes to the block, its stored attributes, markup or privacy behavior.
 
 Older releases are listed in CHANGELOG.md.
