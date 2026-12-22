@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Quality and technical requirements
 
 <a id="nfr-001"></a>
@@ -6,7 +10,8 @@
 The declared minimum platform is WordPress 6.6 and PHP 8.0. The editor script
 depends on the `react-jsx-runtime` script that WordPress provides from 6.6.
 Current WordPress and maintained PHP versions are additionally exercised where
-the test tooling permits. See [ADR 0009](../architecture/decisions/0009-wordpress-6-6-minimum.md)
+the test tooling permits. Editors and visitors need a current version of a
+supported evergreen browser with JavaScript enabled. See [ADR 0009](../architecture/decisions/0009-wordpress-6-6-minimum.md)
 and, for dynamic rendering, [ADR 0002](../architecture/decisions/0002-minimum-wordpress-and-dynamic-rendering.md).
 
 <a id="nfr-002"></a>

@@ -3,8 +3,11 @@
 set -eu
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$project_dir"
+eval "$(node scripts/lib/print-config.mjs)"
+
+package_name=$SLUG
 output_dir=${1:-"$project_dir/dist"}
-package_name=yt-playlist-player
 staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/${package_name}.XXXXXX")
 staging_plugin="$staging_dir/$package_name"
 zip_path="$output_dir/$package_name.zip"
@@ -18,12 +21,15 @@ trap cleanup EXIT INT TERM
 mkdir -p "$output_dir"
 rm -f "$zip_path" "$checksum_path"
 
-cd "$project_dir"
 npm run build
 
 mkdir -p "$staging_plugin"
-cp yt-playlist-player.php readme.txt LICENSE THIRD_PARTY_NOTICES.md "$staging_plugin/"
-cp -R build includes languages "$staging_plugin/"
+for file in $PACKAGE_FILES; do
+	cp "$file" "$staging_plugin/"
+done
+for dir in $PACKAGE_DIRS; do
+	[ -d "$dir" ] && cp -R "$dir" "$staging_plugin/" || true
+done
 
 python3 - "$staging_dir" "$zip_path" <<'PY'
 import os

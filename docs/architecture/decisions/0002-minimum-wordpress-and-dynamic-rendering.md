@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0002: WordPress 6.1 minimum and metadata-driven dynamic rendering
 
 - Status: Accepted – documented retrospectively; the WordPress minimum is

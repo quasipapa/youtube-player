@@ -1,0 +1,48 @@
+{
+	"$schema": "./template-meta/plugin.config.schema.json",
+	"name": "YouTube Playlist Player",
+	"slug": "yt-playlist-player",
+	"textDomain": "yt-playlist-player",
+	"namespace": "YTPP",
+	"prefix": "ytpp",
+	"author": "quasipapa",
+	"repo": "quasipapa/youtube-player",
+	"license": "GPL-2.0-or-later",
+	"mainFile": "yt-playlist-player.php",
+	"readme": "readme.txt",
+	"blockName": "yt-playlist-player/player",
+	"i18nUseMap": {
+		"src/edit.jsx": "build/index.js",
+		"src/view.js": "build/view.js"
+	},
+	"packageFiles": [
+		"yt-playlist-player.php",
+		"readme.txt",
+		"LICENSE",
+		"THIRD_PARTY_NOTICES.md",
+		"CHANGELOG.md"
+	],
+	"packageDirs": [ "build", "includes", "languages" ],
+	"requiredPackageEntries": [
+		"build/block.json",
+		"build/render.php",
+		"build/index.js",
+		"build/index.asset.php",
+		"build/index.css",
+		"build/view.js",
+		"build/view.asset.php",
+		"build/style-index.css",
+		"includes/class-ytpp-editor-preview.php",
+		"includes/class-ytpp-player-sizing.php",
+		"includes/class-ytpp-playlist-parser.php"
+	],
+	"docsRootFiles": [
+		"AGENTS.md",
+		".claude/agents/dependency-developer.md",
+		"ANFORDERUNGEN-UND-UMSETZUNGSPLAN.md",
+		"CHANGELOG.md",
+		"README.md",
+		"SECURITY.md",
+		"THIRD_PARTY_NOTICES.md"
+	]
+}

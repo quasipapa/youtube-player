@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Dependency audit for issue #63
 
 Audit date: 12 September 2026.

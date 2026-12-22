@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Dependency audit, December 2026
 
 Audit date: 20 December 2026.

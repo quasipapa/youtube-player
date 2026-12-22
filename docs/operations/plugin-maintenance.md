@@ -1,0 +1,41 @@
+---
+scope: project
+---
+
+# Plugin-specific maintenance
+
+What maintaining YouTube Playlist Player needs beyond the general
+[maintenance and support](maintenance.md) process, which wp-plugin-base manages.
+
+## YouTube
+
+The plugin depends on YouTube's IFrame Player API and on behavior outside the
+plugin's control. Before deploying a release, recheck availability, embedding
+permissions, contacted hosts and privacy behavior; see
+[privacy for editors](../user/privacy.md) and the
+[privacy requirements](../requirements/privacy.md).
+
+The [regular review](maintenance.md#regular-review) of external services covers
+the YouTube IFrame API documentation and YouTube's privacy documentation.
+
+Reports must not contain private playlist identifiers, in addition to the data
+that the [support process](maintenance.md#support-process) excludes.
+
+## Dependency updates
+
+Open Dependabot pull requests are assessed and merged as
+[dependency updates](dependency-updates.md) describes
+([ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md)).
+
+The reasons and removal criteria of the plugin's `overrides` entries are in the
+dependency audit records for
+[issue #63](../audits/dependency-audit-63.md),
+[issue #147](../audits/dependency-audit-147.md) and
+[December 2026](../audits/dependency-audit-2026-12.md). The latest record holds
+the current criterion of every entry.
+
+## Release records
+
+Each release has an acceptance record in the
+[release audits](../audits/releases/index.md). It names the manual privacy,
+accessibility and theme checks that were repeated.

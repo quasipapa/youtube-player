@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0005: Use a layered, reproducible quality gate
 
 - Status: Accepted – documented retrospectively

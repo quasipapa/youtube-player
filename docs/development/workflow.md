@@ -1,213 +1,158 @@
+---
+scope: project
+---
+
 # Development workflow
+
+## Branches and pull requests
+
+- One feature branch per task, `feature/<short-description>`, and a pull
+  request against `main`. The required **CI gate** must be green; see
+  [CI](../operations/ci.md).
+- No direct commits on `main`, no force-push.
+- Merge order and stacked pull requests follow
+  [merging](../operations/ci.md#merging-and-main-verification).
+- Base updates follow [upgrade](../using-the-base/upgrade.md); releases follow
+  [releases](../operations/releases.md).
 
 ## Source changes
 
 The editable sources are:
 
-- JavaScript, SCSS and block metadata in `src/`
-- PHP helpers in `includes/`
-- plugin bootstrap behavior in `yt-playlist-player.php`
-- the editor-preview controller in `assets/js/editor-preview-controller.js`
+- the block in `src/`: JavaScript, SCSS, `block.json` and the PHP render
+  template;
+- PHP classes in `includes/`;
+- the main plugin file, `mainFile` in `plugin.config.json`;
+- scripts outside the block build in `assets/js/`, which `npm run lint:js` and
+  the Vitest jsdom project cover.
 
-Generate optimized production assets with:
-
-```bash
-npm run build
-```
-
-Expected result: `wp-scripts` exits successfully. It copies the block metadata
-and PHP render template to `build/`. It also writes the compiled JavaScript,
-CSS and asset metadata there.
-
-For continuous rebuilding during development, run:
+The ZIP contains only the files and directories that `plugin.config.json` lists
+in `packageFiles` and `packageDirs`; see
+[releases](../operations/releases.md#build-locally).
 
 ```bash
-npm start
+npm run build   # production assets in build/
+npm start       # development build that rebuilds on every change, until Ctrl+C
 ```
 
-Expected result: `wp-scripts` performs an initial development build, watches the
-source files and rebuilds after changes. The process remains active until it is
-stopped, for example with `Ctrl+C`.
-
-Never edit `build/` directly.
+`build` copies the block metadata and the render template to `build/` and
+writes the compiled JavaScript, CSS and asset metadata there. Never edit
+`build/`.
 
 ## Quality gates
 
-Use focused checks after editing or generating code:
+Focused checks after editing or generating code:
 
-```bash
-npm run format:check
-npm run lint:js
-npm run lint:css
-npm run lint:php
-npm run test:js
-npm run test:php
-npm run check:docs
-```
-
-| Command | Expected result |
+| Command | Passes when |
 | --- | --- |
-| `npm run format:check` | All files supported by the shared formatter already match its rules |
-| `npm run lint:js` | ESLint reports no errors in `src/` or `assets/js/` |
-| `npm run lint:css` | Stylelint reports no errors in the SCSS sources |
-| `npm run lint:php` | PHP syntax, WordPress Coding Standards and checks against the declared PHP minimum pass |
-| `npm run test:js` | All jsdom Vitest suites pass through `wp-scripts test-unit-js` |
-| `npm run test:js:browser` | Vitest Browser Mode suites pass in real Chromium |
-| `npm run test:php` | All PHPUnit suites pass |
-| `npm run check:docs` | Local Markdown targets and fragments exist, and stable documentation IDs are unique |
-| `npm run test:ci` | Classification, gate, Markdown and delivery contracts pass without Docker or WordPress |
-| `npm run check:versions` | Plugin, package and readme versions and license metadata agree |
-| `npm run check:package` | Built ZIP has required allowlisted contents and a matching SHA-256 checksum |
+| `npm run format:check` | JavaScript, JSON and YAML files match the shared formatter |
+| `npm run lint:js` | ESLint finds no error in `src/` or `assets/js/` |
+| `npm run lint:css` | Stylelint finds no error in the SCSS sources |
+| `npm run lint:php` | PHP syntax, the WordPress Coding Standards and the checks against the PHP minimum pass |
+| `npm run test:php` | All PHPUnit tests pass |
+| `npm run test:js` | All tests of the Vitest jsdom project pass |
+| `npm run test:js:browser` | All tests of the Vitest Browser Mode project pass in real Chromium |
+| `npm run check:docs` | The documentation rules pass; see [CI](../operations/ci.md#change-classes-and-jobs) |
+| `npm run test:ci` | The Node.js contract tests in `scripts/*.test.mjs` pass, without Docker or WordPress |
+| `npm run i18n:check` | The committed translation catalogs equal freshly generated ones |
+| `npm run check:versions` | Versions and license metadata agree; see [versions](../operations/releases.md#versions) |
+| `npm run check:package` | The built ZIP has the required entries, no development files and a matching checksum |
+| `npm run test:plugin-check` | Plugin Check reports no error or warning for the files of the ZIP; needs a running integration site |
 
-Apply supported automatic fixes with:
+The [test strategy](../testing/strategy.md) says which layer covers which risk.
+
+Automatic fixes:
 
 ```bash
-npm run format
-npm run format:php
+npm run format       # shared formatter and fixable SCSS rules
+npm run format:php   # WordPress PHP formatting rules
 ```
 
-Expected result: the commands rewrite supported files in place. The first
-command applies the shared formatter and automatically fixable SCSS rules. The
-second applies WordPress PHP formatting rules. Review the resulting diff and
-run the focused checks again because not every lint problem can be fixed
-automatically.
+Review the diff and run the focused checks again; not every problem can be
+fixed automatically.
 
-With the development site running, execute the combined source gate before
-review:
+Before review, run the source gate:
 
 ```bash
 npm run check
 ```
 
-Expected result: formatting, JavaScript, CSS, PHP, PHPUnit, Vitest and
-translation reproducibility checks pass. JavaScript tests use the project-owned
-`vitest.config.mjs`. The command also
-refreshes the production assets in `build/`. It includes documentation and CI
-contract checks. Documentation is validated for every CI change class; see
-[CI classes and overrides](../operations/ci.md#change-classes-and-jobs).
+It runs `check:docs`, `test:ci`, `format:check`, the three linters,
+`test:php`, `test:js` and `i18n:check`, and builds the production assets. It
+needs Docker, but no running WordPress site.
 
-For code, test, dependency or delivery changes, run the complete local gate:
+For code, test, dependency or delivery changes, also run the complete local
+gate:
 
 ```bash
 npm run test:local
 ```
 
-Expected result:
-
-- locked Composer dependencies are installed
-- the isolated WordPress environment from `.wp-env.test.json` is started
-- `npm run check` passes
-- Plugin Check accepts the staged production files
-- all Playwright suites pass against the isolated WordPress site
-- any temporary Playwright container created by the script is removed on exit
-- the WordPress test environment is stopped; its stored site data is retained
-  for the next start
-
-When the gate fails, the WordPress test environment is left running at
-<http://localhost:8889> for inspection, and the script prints a reminder. Stop
-it with `npm run env:test:stop` when it is no longer needed. To keep the
-environment running after a successful run as well, set `YTPP_KEEP_WP_ENV=1`.
-
-Every `wp-env` call in the project, including the `env:*` npm scripts, goes
-through `scripts/wp-env.sh`. It keeps the environment state in `.wp-env-home/`
-inside the repository unless `WP_ENV_HOME` is set, so environments started by a
-gate can be inspected and stopped with the npm scripts.
+It installs the locked Composer packages, starts the integration site, runs
+`npm run check` and Plugin Check, and runs every Playwright suite and the
+Vitest Browser Mode project against that site.
 
 For changes to the editor script, block registration, build tooling,
-dependencies or the declared platform minimum, also run the minimum-platform
-lane. CI runs it for every `full` change:
+dependencies or the platform minimum, also run the minimum lane. CI runs it for
+every `full` change:
 
 ```bash
 npm run test:minimum
 ```
 
-Expected result:
+It builds the production assets, starts the minimum site and fails unless that
+site runs exactly the declared WordPress and PHP minimums. Then it runs Plugin
+Check and the WordPress E2E suite in `tests/e2e/`, which must contain at least
+one test. Suites that do not depend on the WordPress version run only in the
+complete gate.
 
-- the production assets are built
-- the isolated WordPress environment from `.wp-env.minimum.json` is started and
-  reports the declared WordPress and PHP minimums; any other version fails the
-  lane
-- Plugin Check accepts the staged production files on that site
-- `tests/e2e/wordpress.pw.js` passes against that site
-- any temporary Playwright container created by the script is removed on exit
-- the minimum environment is stopped; its stored site data is retained
-
-The complete gate runs the same two WordPress-dependent checks on the current
-WordPress release, plus the WordPress-independent responsive and accessibility
-suites. As with the complete gate, a failed run leaves the
-environment running at <http://localhost:8890> for inspection, and `YTPP_KEEP_WP_ENV=1`
-keeps it running after success. Stop it with `npm run env:minimum:stop`.
-
-Expected result: the command stops the test containers. It retains the test
-site's stored data for the next start.
+Both gates run their Playwright browser server in a temporary container and
+remove it when they end. After a successful run they stop their WordPress site;
+its data stays for the next start. After a failure the site keeps running for
+inspection, at <http://localhost:8889> or <http://localhost:8890>, and the
+message names the command that stops it (`npm run env:test:stop` or
+`npm run env:minimum:stop`). Set `WPPB_KEEP_WP_ENV=1` to keep it running after
+success as well. The environments are described in
+[setup](setup.md#wordpress-environments).
 
 ## Translations
 
-English source strings use the `yt-playlist-player` text domain. The editable
-German catalog is `languages/yt-playlist-player-de_DE.po`. POT, MO and JSON
-catalogs are generated.
+Source strings are English and use the text domain of `plugin.config.json`.
+The editable translations are the PO files in `languages/`; the POT, MO and
+JSON catalogs are generated.
 
-Update the catalogs after changing a source string. The command needs Docker but
-no running WordPress site:
+After changing a source string, update the catalogs. This needs Docker, but no
+running WordPress site:
 
 ```bash
 npm run i18n:generate
 ```
 
-Expected result:
-
-- `languages/yt-playlist-player.pot` reflects the current English source strings
-- `languages/yt-playlist-player-de_DE.po` is merged with the updated POT file
-- the German MO and JavaScript JSON catalogs are regenerated
-
-Review and complete the German `msgstr` values in
-`languages/yt-playlist-player-de_DE.po`. Then regenerate the compiled catalogs
-and verify reproducibility:
+It writes the POT file from the sources, merges each PO file with it and
+regenerates the MO and JSON catalogs. Complete the new or changed `msgstr`
+values in the PO files, then generate again and verify:
 
 ```bash
 npm run i18n:generate
 npm run i18n:check
 ```
 
-Expected result: MO and JSON files contain the reviewed translations. The check
-regenerates all catalogs in a temporary directory and finds no difference from
-the files in `languages/`.
-
-Commit the PO file together with the generated POT, MO and JSON catalogs. Do not
-edit the generated files by hand.
+`i18n:check` generates all catalogs in a temporary directory and fails if they
+differ from `languages/`. Commit the PO files together with the generated
+catalogs; never edit generated files by hand. The WP-CLI container behind these
+commands is described in [setup](setup.md#containers-for-php-tools).
 
 ## Change completion
 
 Keep behavior, requirements, decisions, tests and operational instructions in
-the same change. Answer the documentation-impact questions in the pull request
-template. Update [traceability](../traceability.md) when relationships change.
+the same change, as the [documentation policy](../documentation-policy.md)
+requires. Answer the documentation questions of the pull request template, and
+update the [traceability](../traceability.md) when relationships change.
 
-### Stacked pull requests
+Start new behavior with an identified requirement. Record a consequential
+technical choice as an ADR. Ideas without commitment belong in
+[ideas](../ideas.md), scheduled outcomes in the [roadmap](../roadmap.md).
 
-A pull request may target another feature branch when it depends on that change.
-Deleting a base branch through the API or a merge command closes the pull
-requests that target it instead of retargeting them. Merge a stack bottom-up:
-
-1. Retarget the dependent pull request to `main` (`gh pr edit <n> --base main`
-   or the GitHub UI) before merging the base pull request.
-2. Merge the base pull request. GitHub then deletes its branch automatically
-   (see [merging](../operations/ci.md#merging-and-main-verification)); step 1
-   ensures that no open pull request still targets it.
-
-Bring the dependent branch up to date with a merge from `main`; rebasing it
-would require a force-push.
-
-Start work on new behavior with an identified requirement. Record a
-consequential technical choice as an ADR. Ideas without commitment belong in
-[ideas](../ideas.md). Scheduled outcomes belong in the
-[roadmap](../roadmap.md).
-
-Generated runtime assets required by a release must be reproducible from source.
-When the version changes, these declarations must agree:
-
-- `package.json`
-- the plugin header in `yt-playlist-player.php`
-- the `YTPP_VERSION` constant
-- `readme.txt`
-
-The release tag uses the same version with a leading `v`.
+Generated runtime assets must be reproducible from the sources. A version
+change touches every declaration listed under
+[versions](../operations/releases.md#versions).

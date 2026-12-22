@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Privacy for editors
 
 ## While editing

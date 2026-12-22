@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Privacy requirements
 
 These accepted requirements constrain all player and editor behavior. Technical

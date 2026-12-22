@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0008: Migrate the JavaScript unit suite from Jest to Vitest 5
 
 - Status: Accepted

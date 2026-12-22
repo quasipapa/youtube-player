@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Task: Dependency implementation
 
 Role: developer. Process: [dependency updates](../dependency-updates.md). How this
@@ -16,7 +20,7 @@ document and [AGENTS.md](../../../AGENTS.md) before you change anything.
    and report why.
 3. Install dependencies only with `npm ci --ignore-scripts`. Let npm resolve
    the lockfile with `npm install --package-lock-only`; never edit it by hand
-   except as the [setup guide](../../development/setup.md#intentional-dependency-updates)
+   except as the [overrides procedure](../maintenance.md#overrides)
    describes.
 4. Run the checks from the plan. Do not change a check or a test to make it
    pass, unless the plan says so.

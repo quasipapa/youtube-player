@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Consent-manager integration
 
 For developers implementing a site adapter. Site administrators start with

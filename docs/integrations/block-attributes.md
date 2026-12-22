@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Block attribute contract
 
 For developers creating or transforming `yt-playlist-player/player` blocks.

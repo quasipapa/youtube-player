@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Architecture overview
 
 The YouTube Playlist Player follows WordPress's standard block model. The
@@ -132,3 +136,4 @@ See [runtime flows](runtime.md) and [development architecture](development.md).
 - [ADR 0011: Process Dependabot pull requests with a scheduled cloud agent](decisions/0011-agent-processed-dependency-updates.md)
 - [ADR 0012: Separate review and implementation in dependency updates](decisions/0012-separate-agent-roles-for-dependency-updates.md) (location of the role definition superseded by ADR 0013)
 - [ADR 0013: Keep agent processes independent of a provider](decisions/0013-provider-neutral-agent-processes.md)
+- [ADR 0014: Build the plugin on wp-plugin-base](decisions/0014-built-on-wp-plugin-base.md)

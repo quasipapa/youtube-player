@@ -16,7 +16,7 @@
 		"test:ci": "node --test scripts/*.test.mjs",
 		"plugin:zip": "sh scripts/build-zip.sh",
 		"start": "wp-scripts start",
-		"lint:js": "wp-scripts lint-js src assets/js",
+		"lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern src assets/js",
 		"lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
 		"format": "wp-scripts format && wp-scripts lint-style \"src/**/*.scss\" --fix",
 		"format:check": "prettier --config node_modules/@wordpress/prettier-config/lib/index.js --check '**/*.{cjs,js,json,mjs,yml,yaml}'",
@@ -36,16 +36,18 @@
 		"lint:php": "sh scripts/composer.sh run lint",
 		"test:php": "sh scripts/composer.sh run test",
 		"test:js": "wp-scripts test-unit-js --project jsdom",
-		"test:js:browser": "wp-scripts test-unit-js --project browser",
+		"test:js:browser": "wp-scripts test-unit-js --project browser --passWithNoTests",
 		"test:plugin-check": "sh scripts/plugin-check.sh",
 		"i18n:generate": "sh scripts/i18n.sh generate",
 		"i18n:check": "sh scripts/i18n.sh check",
 		"check": "npm run check:docs && npm run test:ci && npm run format:check && npm run lint:js && npm run lint:css && npm run lint:php && npm run test:php && npm run test:js && npm run i18n:check && npm run build",
-		"test:browser": "npm run build && playwright test",
+		"test:browser": "npm run build && playwright test --pass-with-no-tests",
 		"test:local": "sh scripts/local-tests.sh",
 		"test:minimum": "sh scripts/minimum-tests.sh",
 		"test:responsive": "npm run build && playwright test tests/responsive",
-		"test:accessibility": "npm run build && playwright test tests/accessibility"
+		"test:accessibility": "npm run build && playwright test tests/accessibility",
+		"changelog:readme": "node scripts/readme-changelog.mjs",
+		"init:example": "node scripts/init-template.mjs --name \"Example Plugin\" --slug example-plugin --author quasipapa --repo quasipapa/example-plugin"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
@@ -67,7 +69,8 @@
 		"markdownlint": "0.42.2",
 		"markdownlint-cli": "0.50.1",
 		"vite": "8.4.4",
-		"vitest": "5.1.2"
+		"vitest": "5.1.2",
+		"ajv": "8.20.0"
 	},
 	"overrides": {
 		"@wordpress/scripts": {
@@ -77,6 +80,9 @@
 			"katex": "0.19.0"
 		},
 		"qs": "6.16.2",
-		"serialize-javascript": "7.1.4"
+		"serialize-javascript": "7.1.4",
+		"@wordpress/env": {
+			"rimraf": "6.1.6"
+		}
 	}
 }

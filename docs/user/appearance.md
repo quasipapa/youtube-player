@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Adjust player appearance
 
 Select the block and open **Player size** in the block settings sidebar.

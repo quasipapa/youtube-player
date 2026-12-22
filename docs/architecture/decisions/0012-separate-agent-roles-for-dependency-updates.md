@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0012: Separate review and implementation in dependency updates
 
 - Status: Accepted; the developer role is not active yet. The location of the role

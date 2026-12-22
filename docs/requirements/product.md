@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Product requirements
 
 These accepted functional requirements describe observable product behavior.

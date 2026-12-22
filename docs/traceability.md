@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Traceability index
 
 This index summarizes relationships; linked requirements, ADRs, issues, tests

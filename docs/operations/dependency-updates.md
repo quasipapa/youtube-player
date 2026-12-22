@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Processing Dependabot pull requests
 
 This document owns the operating process for open Dependabot pull requests: who
@@ -13,7 +17,7 @@ them are in [agent tasks](agents/index.md). The rules here apply equally when a
 person does the work.
 
 Which updates Dependabot proposes and how they are grouped is described in
-[maintenance](maintenance.md#dependency-and-compatibility-review).
+[maintenance](maintenance.md#dependency-updates).
 
 ## Roles
 
@@ -123,7 +127,7 @@ any is case D.
 
 - Resolve a conflict in `package.json` or `package-lock.json` by keeping the
   newer version of each side and letting npm resolve the lockfile again
-  ([setup](../development/setup.md#intentional-dependency-updates)).
+  ([maintenance](maintenance.md#dependency-updates)).
 - Raise a coupled version that `npm run check:docs` names, for example the
   Playwright server version together with `@playwright/test`.
 
@@ -189,7 +193,7 @@ follow [SECURITY.md](../../SECURITY.md) instead.
 ## Supervision and failure
 
 - The maintainer checks the report issue and the task's run history at least
-  with the monthly [maintenance review](maintenance.md#dependency-and-compatibility-review).
+  with the monthly [maintenance review](maintenance.md#regular-review).
   A missing comment can mean that nothing changed or that a run failed; the run
   history shows which.
 - When a run fails or is skipped, no pull request is lost. The next run starts

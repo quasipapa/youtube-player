@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Agent tasks
 
 This document owns how processes performed by AI agents are defined, started and

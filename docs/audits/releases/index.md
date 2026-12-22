@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Release audits
 
 This index lists the historical acceptance record for each published version.

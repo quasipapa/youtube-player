@@ -21,7 +21,7 @@ const playwrightProviderOptions = process.env.PW_TEST_CONNECT_WS_ENDPOINT
 export default defineConfig( {
 	plugins: [
 		{
-			name: 'ytpp-style-mock',
+			name: 'style-mock',
 			enforce: 'pre',
 			resolveId( id, importer ) {
 				// Only mock style imports coming from script files. In Browser

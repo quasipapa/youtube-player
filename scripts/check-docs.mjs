@@ -1,19 +1,39 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectMarkdown } from './markdown-contract.mjs';
+import { loadConfig } from './lib/config.mjs';
+import {
+	baseMinimum,
+	compareVersions,
+	pluginMinimum,
+} from './lib/platform-minimum.mjs';
+import { expectedReadme } from './readme-changelog.mjs';
 import { lint } from 'markdownlint/sync';
 
 const root = resolve( dirname( fileURLToPath( import.meta.url ) ), '..' );
+const config = loadConfig( root );
+const readIfExists = ( path ) =>
+	existsSync( join( root, path ) )
+		? readFileSync( join( root, path ), 'utf8' )
+		: null;
 const roots = [ 'docs', '.github' ].map( ( path ) => join( root, path ) );
-const files = [
-	'AGENTS.md',
-	'.claude/agents/dependency-developer.md',
-	'README.md',
-	'SECURITY.md',
-	'THIRD_PARTY_NOTICES.md',
-	'ANFORDERUNGEN-UND-UMSETZUNGSPLAN.md',
-].map( ( path ) => join( root, path ) );
+if ( existsSync( join( root, 'template-docs' ) ) )
+	roots.push( join( root, 'template-docs' ) );
+// The agent skill exists only in the base repository.
+if ( existsSync( join( root, 'skills' ) ) )
+	roots.push( join( root, 'skills' ) );
+if ( existsSync( join( root, 'template-meta/project' ) ) )
+	roots.push( join( root, 'template-meta/project' ) );
+const files = (
+	config.docsRootFiles ?? [
+		'AGENTS.md',
+		'CHANGELOG.md',
+		'README.md',
+		'SECURITY.md',
+		'THIRD_PARTY_NOTICES.md',
+	]
+).map( ( path ) => join( root, path ) );
 
 function collectMarkdown( path ) {
 	if ( ! existsSync( path ) ) {
@@ -34,7 +54,35 @@ for ( const path of roots ) {
 	collectMarkdown( path );
 }
 
+// Documentation scope markers: base-scope files describe wp-plugin-base itself
+// (template-docs/, root README/AGENTS/CHANGELOG in the base repo), project-scope files
+// are the skeleton derived plugins inherit.
+const isBaseRepo = existsSync( join( root, 'template-docs' ) );
+const expectedScope = ( file ) => {
+	const rel = relative( root, file );
+	if ( rel.startsWith( `template-docs${ sep }` ) ) return 'base';
+	if (
+		rel.startsWith( `docs${ sep }` ) ||
+		rel.startsWith( `template-meta${ sep }project${ sep }` )
+	)
+		return 'project';
+	if ( [ 'AGENTS.md', 'CHANGELOG.md', 'README.md' ].includes( rel ) )
+		return isBaseRepo ? 'base' : 'project';
+	return null;
+};
+
 const errors = [];
+for ( const file of files ) {
+	const scope = expectedScope( file );
+	if ( ! scope ) continue;
+	const head = readFileSync( file, 'utf8' ).slice( 0, 200 );
+	const marker = head.match( /^---\n[\s\S]*?scope:\s*(\w+)/ )?.[ 1 ];
+	if ( marker !== scope )
+		errors.push(
+			`${ relative( root, file ) }: expected frontmatter scope: ${ scope }, found ${ marker ?? 'none' }`
+		);
+}
+
 const markdownErrors = lint( {
 	files,
 	config: JSON.parse(
@@ -52,6 +100,14 @@ const anchorsByFile = new Map();
 const stableIds = new Map();
 
 const linksByFile = new Map();
+
+// Skeleton files under template-meta/project/ land at the project root after
+// init, so their relative links resolve from the root, not their template path.
+const linkBaseDir = ( file ) => {
+	const rel = relative( root, file );
+	if ( rel.startsWith( `template-meta${ sep }project${ sep }` ) ) return root;
+	return dirname( file );
+};
 
 for ( const file of files ) {
 	const source = readFileSync( file, 'utf8' );
@@ -84,7 +140,7 @@ for ( const file of files ) {
 		}
 		const [ rawPath, rawFragment = '' ] = rawTarget.split( '#', 2 );
 		const target = rawPath
-			? resolve( dirname( file ), decodeURI( rawPath ) )
+			? resolve( linkBaseDir( file ), decodeURI( rawPath ) )
 			: file;
 		if ( ! existsSync( target ) ) {
 			errors.push(
@@ -108,49 +164,54 @@ for ( const file of files ) {
 	}
 }
 
-const traceabilitySource = readFileSync(
-	join( root, 'docs/traceability.md' ),
-	'utf8'
-);
-for ( const stableId of stableIds.keys() ) {
-	if (
-		/^(?:rm|idea)-\d{3}$/.test( stableId ) &&
-		! traceabilitySource.includes( `#${ stableId })` )
-	) {
-		errors.push( `Traceability index does not reference ${ stableId }` );
+const traceabilitySource = readIfExists( 'docs/traceability.md' );
+if ( traceabilitySource ) {
+	for ( const stableId of stableIds.keys() ) {
+		if (
+			/^(?:rm|idea)-\d{3}$/.test( stableId ) &&
+			! traceabilitySource.includes( `#${ stableId })` )
+		) {
+			errors.push(
+				`Traceability index does not reference ${ stableId }`
+			);
+		}
 	}
 }
 const adrNumbers = new Set();
-const overviewSource = readFileSync(
-	join( root, 'docs/architecture/overview.md' ),
-	'utf8'
-);
-for ( const name of readdirSync(
-	join( root, 'docs/architecture/decisions' )
-) ) {
+const overviewSource = readIfExists( 'docs/architecture/overview.md' ) ?? '';
+const decisionsDir = join( root, 'docs/architecture/decisions' );
+for ( const name of existsSync( decisionsDir )
+	? readdirSync( decisionsDir )
+	: [] ) {
 	const number = name.match( /^(\d{4})-.+\.md$/ )?.[ 1 ];
-	if ( ! number || adrNumbers.has( number ) )
+	if ( ! number ) continue;
+	if ( adrNumbers.has( number ) )
 		errors.push( `Invalid or duplicate ADR number: ${ name }` );
 	adrNumbers.add( number );
 	if ( ! overviewSource.includes( `decisions/${ name })` ) )
 		errors.push( `Architecture overview does not reference ${ name }` );
 }
 
-const coverageSource = readFileSync(
-	join( root, 'docs/testing/coverage.md' ),
-	'utf8'
-);
-for ( const stableId of stableIds.keys() ) {
-	if ( /^(?:fr|nfr(?:-priv|-a11y)?)-\d{3}$/.test( stableId ) ) {
-		if ( ! coverageSource.includes( `#${ stableId })` ) ) {
-			errors.push( `Coverage matrix does not reference ${ stableId }` );
+const coverageSource = readIfExists( 'docs/testing/coverage.md' );
+if ( coverageSource ) {
+	for ( const stableId of stableIds.keys() ) {
+		if ( /^(?:fr|nfr(?:-priv|-a11y)?)-\d{3}$/.test( stableId ) ) {
+			if ( ! coverageSource.includes( `#${ stableId })` ) ) {
+				errors.push(
+					`Coverage matrix does not reference ${ stableId }`
+				);
+			}
 		}
-	}
-	if ( /^man-\d{3}$/.test( stableId ) ) {
-		if (
-			! coverageSource.includes( `manual-acceptance.md#${ stableId }` )
-		) {
-			errors.push( `Coverage matrix does not reference ${ stableId }` );
+		if ( /^man-\d{3}$/.test( stableId ) ) {
+			if (
+				! coverageSource.includes(
+					`manual-acceptance.md#${ stableId }`
+				)
+			) {
+				errors.push(
+					`Coverage matrix does not reference ${ stableId }`
+				);
+			}
 		}
 	}
 }
@@ -167,19 +228,23 @@ function matrixValue( label ) {
 	)?.[ 1 ];
 }
 
-function checkVersion( label, expected, references ) {
-	const documented = matrixValue( label );
-	if ( documented !== expected ) {
+// Compares the version matrix row `label`, if given, and each reference with
+// the value of `source`. A message names both places and does not say which
+// one is right: after a base upgrade the plugin's own files are usually the
+// stale ones.
+function checkVersion( label, source, expected, references ) {
+	const disagrees = ( name, value ) =>
+		`${ name }: ${ value ?? 'no value' }, but ${ source }: ${
+			expected ?? 'no value'
+		}`;
+	const documented = label && matrixValue( label );
+	if ( label && documented !== expected ) {
 		errors.push(
-			`Version matrix ${ label }: expected ${ expected }, found ${ documented ?? 'no value' }`
+			disagrees( `docs/development/versions.md, ${ label }`, documented )
 		);
 	}
 	for ( const [ name, value ] of references ) {
-		if ( value !== expected ) {
-			errors.push(
-				`${ name }: expected ${ expected }, found ${ value ?? 'no value' }`
-			);
-		}
+		if ( value !== expected ) errors.push( disagrees( name, value ) );
 	}
 }
 
@@ -203,9 +268,6 @@ const wpEnv = JSON.parse(
 const wpEnvTest = JSON.parse(
 	readFileSync( join( root, '.wp-env.test.json' ), 'utf8' )
 );
-const wpEnvMinimum = JSON.parse(
-	readFileSync( join( root, '.wp-env.minimum.json' ), 'utf8' )
-);
 const ciWorkflow = readFileSync(
 	join( root, '.github/workflows/ci.yml' ),
 	'utf8'
@@ -214,94 +276,157 @@ const releaseWorkflow = readFileSync(
 	join( root, '.github/workflows/release.yml' ),
 	'utf8'
 );
+// Only in wp-plugin-base itself; init removes it.
+const baseReleaseWorkflow = readIfExists(
+	'.github/workflows/base-release.yml'
+);
 const composerScript = readFileSync(
 	join( root, 'scripts/composer.sh' ),
 	'utf8'
 );
 const i18nScript = readFileSync( join( root, 'scripts/i18n.sh' ), 'utf8' );
-const playwrightServer = readFileSync(
-	join( root, 'scripts/playwright-server.sh' ),
-	'utf8'
-);
+const declared = pluginMinimum( root );
+const base = baseMinimum( root );
 const pluginHeader = readFileSync(
-	join( root, 'yt-playlist-player.php' ),
+	join( root, config.mainFile ?? `${ config.slug }.php` ),
 	'utf8'
 );
 const pluginReadme = readFileSync( join( root, 'readme.txt' ), 'utf8' );
-const qualityRequirements = readFileSync(
-	join( root, 'docs/requirements/quality.md' ),
-	'utf8'
-);
-const platformDecision = readFileSync(
-	join( root, 'docs/architecture/decisions/0009-wordpress-6-6-minimum.md' ),
-	'utf8'
-);
 
-const wordpressMinimum = capture(
-	pluginHeader,
-	/Requires at least:\s*([^\s*]+)/
-);
-checkVersion( 'Supported WordPress minimum', wordpressMinimum, [
+// CHANGELOG.md is the only source of the changelog; readme.txt shows the
+// release of its Stable tag (scripts/readme-changelog.mjs).
+try {
+	const changelog = expectedReadme( root );
+	if ( changelog.readme !== changelog.expected ) {
+		errors.push(
+			`readme.txt (== Changelog ==) differs from CHANGELOG.md (## ${ changelog.version }); run npm run changelog:readme`
+		);
+	}
+} catch ( error ) {
+	errors.push( error.message );
+}
+const qualityRequirements = readIfExists( 'docs/requirements/quality.md' );
+
+// A plugin declares its own minimum, at or above the base's minimum in the
+// managed .wp-env.minimum.json; the minimum lane runs the plugin's.
+function checkAtLeast( source, value, baseSource, baseValue ) {
+	if ( ! value || ! baseValue || compareVersions( value, baseValue ) < 0 ) {
+		errors.push(
+			`${ source }: ${ value ?? 'no value' } is below the base minimum, ${ baseSource }: ${ baseValue ?? 'no value' }`
+		);
+	}
+}
+
+const wordpressMinimum = declared.wordpress;
+const wordpressChecks = [
 	[
-		'readme.txt WordPress minimum',
+		'readme.txt (Requires at least)',
 		capture( pluginReadme, /Requires at least:\s*(\S+)/ ),
 	],
-	[
-		'NFR-001 WordPress minimum',
+];
+if ( qualityRequirements ) {
+	wordpressChecks.push( [
+		'docs/requirements/quality.md (NFR-001)',
 		capture(
 			qualityRequirements,
 			/minimum platform is WordPress ([\d.]+)/
 		),
-	],
-	[
-		'ADR 0009 WordPress minimum',
-		capture( platformDecision, /Require WordPress ([\d.]+)/ ),
-	],
-] );
+	] );
+}
+checkVersion(
+	null,
+	'the plugin header (Requires at least)',
+	wordpressMinimum,
+	wordpressChecks
+);
+checkVersion(
+	'Base WordPress minimum',
+	'.wp-env.minimum.json (core)',
+	base.wordpress,
+	[]
+);
+checkAtLeast(
+	'the plugin header (Requires at least)',
+	wordpressMinimum,
+	'.wp-env.minimum.json (core)',
+	base.wordpress
+);
 
-const phpMinimum = minimum( composerJson.require.php );
-checkVersion( 'Supported PHP minimum', phpMinimum, [
+const phpMinimum = declared.php;
+const phpChecks = [
 	[
-		'composer.json PHP platform',
+		'composer.json (config.platform.php)',
 		minimum( composerJson.config.platform.php )
 			.split( '.' )
 			.slice( 0, 2 )
 			.join( '.' ),
 	],
 	[
-		'plugin header PHP minimum',
+		'the plugin header (Requires PHP)',
 		capture( pluginHeader, /Requires PHP:\s*([^\s*]+)/ ),
 	],
 	[
-		'readme.txt PHP minimum',
+		'readme.txt (Requires PHP)',
 		capture( pluginReadme, /Requires PHP:\s*(\S+)/ ),
 	],
-	[
-		'NFR-001 PHP minimum',
+];
+if ( qualityRequirements ) {
+	phpChecks.push( [
+		'docs/requirements/quality.md (NFR-001)',
 		capture(
 			qualityRequirements,
 			/minimum platform is WordPress [\d.]+ and PHP (\d+\.\d+)/
 		),
-	],
-	[
-		'ADR 0009 PHP minimum',
-		capture( platformDecision, /Require PHP ([\d.]+)/ ),
-	],
-] );
+	] );
+}
+checkVersion( null, 'composer.json (require.php)', phpMinimum, phpChecks );
+checkVersion(
+	'Base PHP minimum',
+	'.wp-env.minimum.json (phpVersion)',
+	base.php,
+	[]
+);
+checkAtLeast(
+	'composer.json (require.php)',
+	phpMinimum,
+	'.wp-env.minimum.json (phpVersion)',
+	base.php
+);
 
 const nodeMinimum = minimum( packageJson.engines.node );
-checkVersion( 'Node.js minimum and CI selection', nodeMinimum, [
+checkVersion(
+	'Node.js minimum and CI selection',
+	'package.json (engines.node)',
+	nodeMinimum,
 	[
-		'CI Node.js version',
-		capture( ciWorkflow, /NODE_VERSION:\s*'([^']+)'/ ),
-	],
-	[
-		'Release Node.js version',
-		capture( releaseWorkflow, /NODE_VERSION:\s*'([^']+)'/ ),
-	],
-] );
+		[
+			'.github/workflows/ci.yml (NODE_VERSION)',
+			capture( ciWorkflow, /NODE_VERSION:\s*'([^']+)'/ ),
+		],
+		[
+			'.github/workflows/release.yml (NODE_VERSION)',
+			capture( releaseWorkflow, /NODE_VERSION:\s*'([^']+)'/ ),
+		],
+		...( baseReleaseWorkflow
+			? [
+					[
+						'.github/workflows/base-release.yml (NODE_VERSION)',
+						capture(
+							baseReleaseWorkflow,
+							/NODE_VERSION:\s*'([^']+)'/
+						),
+					],
+				]
+			: [] ),
+	]
+);
 
-checkVersion( 'npm minimum', minimum( packageJson.engines.npm ), [] );
+checkVersion(
+	'npm minimum',
+	'package.json (engines.npm)',
+	minimum( packageJson.engines.npm ),
+	[]
+);
 
 const composerVersion = capture(
 	composerScript,
@@ -310,74 +435,80 @@ const composerVersion = capture(
 const composerFixtureReferences = [
 	'tests/accessibility/player.pw.js',
 	'tests/responsive/layout.pw.js',
-].flatMap( ( path ) =>
+]
+	.filter( ( path ) => existsSync( join( root, path ) ) )
+	.flatMap( ( path ) =>
+		[
+			...readFileSync( join( root, path ), 'utf8' ).matchAll(
+				/composer:([\d.]+)/g
+			),
+		].map( ( match, index ) => [
+			`${ path }, Composer reference ${ index + 1 }`,
+			match[ 1 ],
+		] )
+	);
+checkVersion(
+	'Composer',
+	'scripts/composer.sh (COMPOSER_IMAGE)',
+	composerVersion,
 	[
-		...readFileSync( join( root, path ), 'utf8' ).matchAll(
-			/composer:([\d.]+)/g
-		),
-	].map( ( match, index ) => [
-		`${ path } Composer reference ${ index + 1 }`,
-		match[ 1 ],
-	] )
+		[
+			'.github/workflows/ci.yml (tools)',
+			capture( ciWorkflow, /tools:\s*composer:(\S+)/ ),
+		],
+		...composerFixtureReferences,
+	]
 );
-checkVersion( 'Composer', composerVersion, [
-	[ 'CI Composer version', capture( ciWorkflow, /tools:\s*composer:(\S+)/ ) ],
-	...composerFixtureReferences,
-] );
 
 checkVersion(
 	'WP-CLI for translation catalogs',
+	'scripts/i18n.sh (WP_CLI_IMAGE)',
 	capture( i18nScript, /WP_CLI_IMAGE='wordpress:cli-([\d.]+)-php/ ),
 	[]
 );
 
-const playwrightVersion = packageJson.devDependencies[ '@playwright/test' ];
-checkVersion( 'Playwright', playwrightVersion, [
-	[
-		'playwright-server.sh Playwright version',
-		capture( playwrightServer, /playwright_version="([^"]+)"/ ),
-	],
-] );
-
-checkVersion( 'Daily PHP', wpEnv.phpVersion, [] );
+checkVersion( 'Daily PHP', '.wp-env.json (phpVersion)', wpEnv.phpVersion, [] );
 // The complete gate must test the release that readme.txt declares as tested.
 checkVersion(
 	'Integration WordPress',
+	'.wp-env.test.json (core)',
 	capture( wpEnvTest.core, /#([\d.]+)-branch$/ ),
 	[
 		[
-			'readme.txt Tested up to',
+			'readme.txt (Tested up to)',
 			capture( pluginReadme, /Tested up to:\s*([\d.]+)/ ),
 		],
 	]
 );
-checkVersion( 'Integration PHP', wpEnvTest.phpVersion, [] );
-// The minimum lane must run exactly the declared platform minimums.
 checkVersion(
-	'Minimum integration WordPress',
-	capture( wpEnvMinimum.core, /#([\d.]+)-branch$/ ),
-	[ [ 'Supported WordPress minimum', wordpressMinimum ] ]
+	'Integration PHP',
+	'.wp-env.test.json (phpVersion)',
+	wpEnvTest.phpVersion,
+	[]
 );
-checkVersion( 'Minimum integration PHP', wpEnvMinimum.phpVersion, [
-	[ 'Supported PHP minimum', phpMinimum ],
-] );
-
 const phpMatrix = capture( ciWorkflow, /php:\s*\[([^\]]+)\]/ )
 	?.match( /['"]([^'"]+)['"]/g )
 	?.map( ( value ) => value.slice( 1, -1 ) )
 	.join( ', ' );
-checkVersion( 'CI PHP matrix', phpMatrix, [] );
+checkVersion(
+	'CI PHP matrix',
+	'.github/workflows/ci.yml (php)',
+	phpMatrix,
+	[]
+);
 
 const ciRunners = [
 	...ciWorkflow.matchAll( /^\s*runs-on:\s*(\S+)/gm ),
 	...releaseWorkflow.matchAll( /^\s*runs-on:\s*(\S+)/gm ),
+	...( baseReleaseWorkflow ?? '' ).matchAll( /^\s*runs-on:\s*(\S+)/gm ),
 ].map( ( match ) => match[ 1 ] );
 const githubRunner = ciRunners[ 0 ];
 checkVersion(
 	'GitHub runner',
+	'the first runs-on of .github/workflows/ci.yml',
 	githubRunner,
 	ciRunners.map( ( runner, index ) => [
-		`Workflow runner ${ index + 1 }`,
+		`workflow runner ${ index + 1 }`,
 		runner,
 	] )
 );

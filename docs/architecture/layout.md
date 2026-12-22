@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Layout architecture
 
 For plugin developers. The public styling contract is in

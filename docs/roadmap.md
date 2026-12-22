@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Roadmap
 
 The roadmap describes desired outcomes and order. GitHub issues contain concrete
@@ -50,7 +54,7 @@ complete test suite.
 ## RM-004 – Extract a reusable WordPress plugin foundation
 
 **Scope:** development, operations\
-**Status:** planned after the documentation and CI foundations\
+**Status:** in progress\
 **Related idea:** [IDEA-001](ideas.md#idea-001)\
 **Issue:** [#22](https://github.com/quasipapa/youtube-player/issues/22)\
 **Milestone:** M7 – Reusable plugin foundation\
@@ -59,6 +63,12 @@ complete test suite.
 Extract the proven build, test, packaging and release base into a versioned
 template, reusable workflows and a Codex skill without making the player project
 the source of truth for the generic base.
+
+The template and its skill are published as
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base), and this plugin
+is built on it
+([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)). Reusable
+workflows are still open in issue #22.
 
 <a id="rm-005"></a>
 ## RM-005 – Evaluate reusable specification and documentation workflows

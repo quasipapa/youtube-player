@@ -3,19 +3,25 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadConfig } from './lib/config.mjs';
 
 export function checkVersions( root, tag ) {
+	const cfg = loadConfig( root );
+	const mainFile = cfg.mainFile ?? `${ cfg.slug }.php`;
 	const read = ( path ) => readFileSync( resolve( root, path ), 'utf8' );
 	const pkg = JSON.parse( read( 'package.json' ) );
 	const block = JSON.parse( read( 'src/block.json' ) );
 	const composer = JSON.parse( read( 'composer.json' ) );
-	const plugin = read( 'yt-playlist-player.php' );
-	const readme = read( 'readme.txt' );
+	const plugin = read( mainFile );
+	const readme = read( cfg.readme ?? 'readme.txt' );
+	const versionConstant = `${ cfg.namespace }_VERSION`;
 	const versions = [
 		pkg.version,
 		block.version,
 		plugin.match( /\n \* Version:\s+([^\n]+)/ )?.[ 1 ],
-		plugin.match( /YTPP_VERSION',\s*\n\s*'([^']+)'/ )?.[ 1 ],
+		plugin.match(
+			new RegExp( `${ versionConstant }',\\s*\\n\\s*'([^']+)'` )
+		)?.[ 1 ],
 		readme.match( /Stable tag:\s*(\S+)/ )?.[ 1 ],
 	];
 	if ( tag !== undefined )
@@ -28,17 +34,19 @@ export function checkVersions( root, tag ) {
 	)
 		throw new Error( `Version mismatch: ${ versions }` );
 	if (
-		pkg.license !== 'GPL-2.0-or-later' ||
+		pkg.license !== cfg.license ||
 		composer.license !== pkg.license ||
-		! /License:\s+GPL-2\.0-or-later/.test( plugin ) ||
-		! /License:\s+(?:GPL-2\.0-or-later|GPLv2 or later)(?:\r?\n|$)/.test(
-			readme
-		)
+		! new RegExp( `License:\\s+${ cfg.license }` ).test( plugin ) ||
+		! new RegExp(
+			`License:\\s+(?:${ cfg.license }|GPLv2 or later)(?:\\r?\\n|$)`
+		).test( readme )
 	)
 		throw new Error( 'License metadata mismatch' );
 	if (
-		block.textdomain !== 'yt-playlist-player' ||
-		! /Text Domain:\s+yt-playlist-player(?:\r?\n|$)/.test( plugin )
+		block.textdomain !== cfg.textDomain ||
+		! new RegExp( `Text Domain:\\s+${ cfg.textDomain }(?:\\r?\\n|$)` ).test(
+			plugin
+		)
 	) {
 		throw new Error( 'Text domain metadata mismatch' );
 	}
@@ -47,7 +55,7 @@ export function checkVersions( root, tag ) {
 	);
 }
 
-export function checkPackage( zipPath ) {
+export function checkPackage( zipPath, cfg = loadConfig() ) {
 	const zip = resolve( zipPath );
 	const digest = createHash( 'sha256' )
 		.update( readFileSync( zip ) )
@@ -67,9 +75,16 @@ export function checkPackage( zipPath ) {
 			{ encoding: 'utf8' }
 		)
 	);
-	const prefix = 'yt-playlist-player/';
-	const allowed =
-		/^(?:yt-playlist-player\.php|readme\.txt|LICENSE|THIRD_PARTY_NOTICES\.md|(?:build|includes|languages)\/.+)$/;
+	const prefix = `${ cfg.slug }/`;
+	const allowedFiles = ( cfg.packageFiles ?? [] )
+		.map( ( file ) => file.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) )
+		.join( '|' );
+	const allowedDirs = ( cfg.packageDirs ?? [] )
+		.map( ( dir ) => dir.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) )
+		.join( '|' );
+	const allowed = new RegExp(
+		`^(?:${ allowedFiles }|(?:${ allowedDirs })\\/.+)$`
+	);
 	for ( const entry of entries ) {
 		const path = entry.slice( prefix.length );
 		if (
@@ -85,25 +100,13 @@ export function checkPackage( zipPath ) {
 			throw new Error( `Unexpected package entry: ${ entry }` );
 		}
 	}
-	for ( const required of [
-		'yt-playlist-player.php',
-		'readme.txt',
-		'LICENSE',
-		'THIRD_PARTY_NOTICES.md',
-		'build/block.json',
-		'build/render.php',
-		'build/index.js',
-		'build/index.asset.php',
-		'build/index.css',
-		'build/view.js',
-		'build/view.asset.php',
-		'build/style-index.css',
-		'includes/class-ytpp-editor-preview.php',
-		'includes/class-ytpp-player-sizing.php',
-		'includes/class-ytpp-playlist-parser.php',
-	] ) {
-		if ( ! entries.includes( prefix + required ) )
-			throw new Error( `Missing package entry: ${ required }` );
+	const required = [
+		...( cfg.packageFiles ?? [] ),
+		...( cfg.requiredPackageEntries ?? [] ),
+	];
+	for ( const requiredEntry of required ) {
+		if ( ! entries.includes( prefix + requiredEntry ) )
+			throw new Error( `Missing package entry: ${ requiredEntry }` );
 	}
 	if ( new Set( entries ).size !== entries.length )
 		throw new Error( 'Duplicate package entries' );

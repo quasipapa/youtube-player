@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Configure a playlist block
 
 For editors working on WordPress posts and pages. Control names below use the

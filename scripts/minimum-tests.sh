@@ -1,18 +1,17 @@
 #!/bin/sh
 
 # Minimum-platform integration lane: runs Plugin Check and the WordPress E2E
-# suite against the declared WordPress and PHP minimums from
-# .wp-env.minimum.json. These are the only browser-level checks that depend on
-# the WordPress version; the responsive and accessibility suites render fixtures
-# without WordPress and run once in the complete gate (scripts/local-tests.sh).
-# After a successful run the environment is stopped; after a failure it is left
-# running for inspection. Set YTPP_KEEP_WP_ENV=1 to keep it running after
-# success as well.
+# suite (tests/e2e) against the plugin's declared WordPress and PHP minimums
+# (scripts/lib/platform-minimum.mjs), which scripts/wp-env.sh starts for
+# .wp-env.minimum.json. Suites that do not depend on the WordPress version run
+# once, in the complete gate (scripts/local-tests.sh). After a successful run
+# the environment is stopped; after a failure it is left running for
+# inspection. Set WPPB_KEEP_WP_ENV=1 to keep it running after success as well.
 
 set -eu
 
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-container_name="ytpp-playwright-minimum-$$"
+container_name="wppb-playwright-minimum-$$"
 config=.wp-env.minimum.json
 base_url=http://localhost:8890
 environment_started=0
@@ -21,6 +20,11 @@ playwright_started=0
 cd "$project_root"
 
 . "$project_root/scripts/playwright-server.sh"
+
+if ! find tests/e2e -name '*.pw.js' 2>/dev/null | grep -q .; then
+	printf '%s\n' 'The minimum lane needs at least one WordPress E2E test in tests/e2e/ (see docs/testing/automated.md).' >&2
+	exit 1
+fi
 
 finish() {
 	status=$?
@@ -39,8 +43,8 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 stop_environment() {
-	if [ "${YTPP_KEEP_WP_ENV:-0}" = 1 ]; then
-		printf '%s\n' "YTPP_KEEP_WP_ENV=1: the minimum WordPress environment keeps running at $base_url. Stop it with: npm run env:minimum:stop"
+	if [ "${WPPB_KEEP_WP_ENV:-0}" = 1 ]; then
+		printf '%s\n' "WPPB_KEEP_WP_ENV=1: the minimum WordPress environment keeps running at $base_url. Stop it with: npm run env:minimum:stop"
 	else
 		npm run env:minimum:stop
 	fi
@@ -50,10 +54,12 @@ npm run build
 environment_started=1
 npm run env:minimum:start
 
-# Fail if the environment does not run the configured minimum versions, so the
+# Fail if the environment does not run the declared minimum versions, so the
 # lane cannot silently test a different platform.
-expected_wp=$(node -p "require('./$config').core.match(/#([\d.]+)-branch\$/)[1]")
-expected_php=$(node -p "require('./$config').phpVersion")
+minimum=$(node scripts/lib/platform-minimum.mjs)
+eval "$minimum"
+expected_wp=$MINIMUM_WORDPRESS
+expected_php=$MINIMUM_PHP
 actual_wp=$(sh "$project_root/scripts/wp-env.sh" run --config="$config" cli \
 	wp core version 2>/dev/null | tail -n 1)
 actual_php=$(sh "$project_root/scripts/wp-env.sh" run --config="$config" cli \
@@ -72,7 +78,7 @@ if [ "$actual_php" != "$expected_php" ]; then
 	exit 1
 fi
 
-YTPP_WP_ENV_CONFIG="$config" npm run test:plugin-check
+WPPB_WP_ENV_CONFIG="$config" npm run test:plugin-check
 
 if [ -n "${PW_TEST_CONNECT_WS_ENDPOINT:-}" ]; then
 	WP_E2E_BASE_URL="$base_url" npx playwright test tests/e2e

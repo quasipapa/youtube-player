@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # AGENTS.md — YouTube Playlist Player (WordPress plugin)
 
 > Entry point for coding agents (Vibe, Codex and others). Intentionally short:
@@ -19,6 +23,9 @@ consent gate is accepted.
 - **Target platform**: WordPress ≥ 6.6, PHP ≥ 8.0 — exact values and the CI
   matrix in the [version matrix](docs/development/versions.md).
 - **License**: GPL-2.0-or-later.
+- **Base**: built on [wp-plugin-base](https://github.com/quasipapa/wp-plugin-base)
+  ([ADR 0014](docs/architecture/decisions/0014-built-on-wp-plugin-base.md));
+  base version in `template-meta/base-lock.json`.
 
 ## Binding guidelines (read first)
 
@@ -32,6 +39,10 @@ consent gate is accepted.
    documentation-impact questions.
 4. **[docs/index.md](docs/index.md)**: role-based reading paths; an agent
    follows the path of the role it performs (for example plugin developer).
+5. **[docs/using-the-base/](docs/using-the-base/upgrade.md)**: file classes,
+   audit and upgrades of wp-plugin-base. For these topics the guides take
+   precedence over this file. Documentation about the base itself lives in the
+   [base repository](https://github.com/quasipapa/wp-plugin-base/tree/main/template-docs).
 
 ## Project structure
 
@@ -44,6 +55,10 @@ languages/               Text domain yt-playlist-player; de_DE PO editable, POT/
 tests/                   PHPUnit (tests/unit) + Playwright (e2e, responsive, accessibility)
 scripts/                 Build, CI, documentation and i18n scripts
 docs/                    Binding project documentation (entry point: docs/index.md)
+docs/using-the-base/     Guides of wp-plugin-base, refreshed by base upgrades
+template-meta/           Base lock, file classes and schemas — written by base scripts only
+plugin.config.json       The plugin's values (slug, prefixes, package lists) for the base scripts
+CHANGELOG.md             The only changelog; readme.txt shows its current release
 .claude/agents/          Claude Code configuration of agent roles (tasks: docs/operations/agents/)
 .github/workflows/       ci.yml (PRs and pushes to main), release.yml (tag v*)
 build/, dist/            Generated artifacts — never edit directly
@@ -52,6 +67,15 @@ node_modules/, vendor/   Dependencies — never edit directly
 
 ## Working rules for agents
 
+- **Managed files belong to the base**: the files listed under `managed` in
+  `template-meta/file-classes.json` change only through a base upgrade
+  ([upgrade guide](docs/using-the-base/upgrade.md)), never ad hoc. A change one
+  of them needs goes to wp-plugin-base first. Plugin-specific content goes into
+  the plugin's own documents
+  ([plugin-specific documents](docs/index.md#plugin-specific-documents)).
+- All other files belong to this plugin, including this one. In `package.json`,
+  the entries recorded in `template-meta/base-lock.json` follow the base. Never
+  edit `template-meta/` by hand.
 - **Never edit directly**: `node_modules/`, `vendor/`, `build/`, `dist/` and the
   generated translation catalogs. Changes belong in `package.json` /
   `composer.json` plus the lockfile, or in the source files
@@ -77,9 +101,12 @@ node_modules/, vendor/   Dependencies — never edit directly
   and use as few provider-specific artifacts as possible
   ([agent tasks](docs/operations/agents/index.md#layers)).
 - **Keep versions consistent**: `package.json`, the plugin header in
-  `yt-playlist-player.php`, the `YTPP_VERSION` constant and `readme.txt` must
-  agree; the release tag is the version with a leading `v`
-  ([workflow](docs/development/workflow.md#change-completion)).
+  `yt-playlist-player.php`, the `YTPP_VERSION` constant, `src/block.json` and
+  `readme.txt` must agree; the release tag is the version with a leading `v`
+  ([versions](docs/operations/releases.md#versions)).
+- **Changelog**: changes go under `## Unreleased` in `CHANGELOG.md`, in the
+  [changelog format](docs/operations/releases.md#changelog);
+  `npm run changelog:readme` writes the current release into `readme.txt`.
 - **i18n**: text domain `yt-playlist-player`; commit the PO file together with
   the generated POT, MO and JSON catalogs (`npm run i18n:generate`,
   `npm run i18n:check`).
@@ -102,6 +129,7 @@ node_modules/, vendor/   Dependencies — never edit directly
 | Unit tests | `npm run test:php`, `npm run test:js` |
 | Docs, version and CI contract checks | `npm run check:docs`, `npm run check:versions`, `npm run test:ci` |
 | Combined source gate | `npm run check` |
+| Check for base updates | `node scripts/base-audit.mjs` |
 | Complete local quality gate (wp-env + Plugin Check + all Playwright suites) | `npm run test:local` |
 | Production build | `npm run build` |
 | Browser tests | `npm run test:browser` (or `test:responsive`, `test:accessibility`) |
@@ -127,7 +155,9 @@ Releases: a `v*` tag triggers `release.yml`
   are named `dependabot/...`).
 - PR against `main`; the required status check is the **CI gate**; the
   maintainer merges after green CI. Dependabot pull requests follow the
-  [dependency update process](docs/operations/dependency-updates.md).
+  [dependency update process](docs/operations/dependency-updates.md). Base
+  upgrade pull requests come from `node scripts/base-upgrade.mjs`
+  ([base updates](docs/operations/maintenance.md#base-updates)).
   Force-push only with explicit authorization.
 - Releases: the maintainer pushes a `v<version>` tag; `release.yml` runs the
   complete quality gate, builds the ZIP + SHA-256 and publishes the GitHub

@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0003: Defer YouTube loading behind an extensible consent boundary
 
 - Status: Accepted – documented retrospectively

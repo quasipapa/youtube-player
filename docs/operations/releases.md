@@ -1,110 +1,140 @@
-# Release packaging
+---
+scope: project
+---
 
-The installable plugin package is created from the production build and an
-explicit allowlist of runtime files. Development sources, tests, dependencies,
-Git metadata and local configuration are not copied into the package.
+# Releases
+
+A `v*` tag publishes the plugin as a GitHub release with an installable ZIP and
+its SHA-256 checksum.
+
+## Versions
+
+The version appears in five places, which must agree:
+
+- `version` in `package.json` and `src/block.json`;
+- `Version:` in the plugin header and the `…_VERSION` constant of the main PHP
+  file;
+- `Stable tag:` in `readme.txt`.
+
+`npm run check:versions` compares them. With `RELEASE_TAG=vX.Y.Z` set, it also
+compares them with the tag.
+
+## Changelog
+
+`CHANGELOG.md` is the only changelog. It ships in the ZIP and holds every
+release; `readme.txt` shows only the current one, as the
+[readme guide](https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/)
+recommends for long changelogs.
+
+```markdown
+## Unreleased
+
+- Changes since the last release.
+
+## 1.2.0
+
+- A change that users notice. Continuation lines are indented by two
+  spaces.
+
+### For developers
+
+- A change that only developers need, such as a tool update.
+```
+
+- `## Unreleased` collects the changes until the next release. Release
+  sections are headed `## <version>`, newest first.
+- A release section holds list items for users and, optionally, the
+  subsection `### For developers`. Other subsections and text outside lists
+  fail the check.
+
+`npm run changelog:readme` writes the section of the `Stable tag` version into
+`== Changelog ==` of `readme.txt`: `= <version> =` and the list items for users
+with `*`, without the developer entries. A release with developer entries only
+says "No changes for users.". `npm run check:docs` fails when `readme.txt`
+differs or `CHANGELOG.md` has no section for the `Stable tag`.
 
 ## Build locally
-
-Install the locked dependencies first, then run:
 
 ```bash
 npm ci
 npm run plugin:zip
-```
-
-The command writes these files to `dist/`:
-
-- `yt-playlist-player.zip`
-- `yt-playlist-player.zip.sha256`
-
-The ZIP contains one top-level directory named `yt-playlist-player/`. Its
-contents are the plugin entry point, `readme.txt`, `LICENSE`,
-`THIRD_PARTY_NOTICES.md`, and the runtime
-directories `build/`, `includes/`, and `languages/`.
-
-Verify versions, ZIP contents and checksum with:
-
-```bash
 npm run check:package
 ```
 
+`plugin:zip` writes `dist/<slug>.zip` and `dist/<slug>.zip.sha256`, with the slug
+from `plugin.config.json`. The ZIP contains one directory named after the slug,
+with the files of `packageFiles` and the directories of `packageDirs` from
+`plugin.config.json`. `check:package` checks the versions, the checksum, the
+required entries and that no development files are included.
+
 ## Pre-release acceptance
 
-Release acceptance applies the existing test procedures to the exact release
-candidate. It does not define a separate functional test suite.
+Acceptance applies the existing test procedures to the exact release
+candidate; it adds no test suite of its own. Before tagging, the maintainer:
 
-Before tagging, the maintainer:
+1. checks that CI and the dry run of the release workflow (step 2 of
+   [publish](#publish)) passed on the candidate commit; they run the
+   [complete gate and the minimum lane](../development/workflow.md#quality-gates);
+2. completes the applicable [manual acceptance](../testing/manual-acceptance.md)
+   cases;
+3. reconciles milestone, issues, requirements, ADRs, tests and roadmap, as the
+   [documentation policy](../documentation-policy.md#verification-and-release-reconciliation)
+   describes;
+4. confirms that the changelog, license and documentation agree with the
+   release;
+5. completes the [regular review](maintenance.md#regular-review);
+6. records the results, open checks and accepted residual risks in a dated
+   release record in [`audits/`](../audits/index.md);
+7. approves the version number and the kind of release.
 
-1. runs the [complete automated gate](../development/workflow.md#quality-gates);
-2. completes the applicable [manual acceptance](../testing/manual-acceptance.md);
-3. records the results, unresolved checks and accepted residual risks in a
-   release-specific audit record;
-4. reconciles the planned milestone, closed issues, requirements, ADRs, tests
-   and roadmap;
-5. confirms that the changelog, license, documentation and all version
-   declarations agree;
-6. reviews Dependabot alerts, pending updates,
-   [maintenance and support](maintenance.md), and
-   [security guidance](../../SECURITY.md);
-7. approves the version number and release classification.
+A failed or open check blocks the release, unless its residual risk is recorded
+and explicitly accepted. The tag binds the recorded results to the exact
+commit. A roadmap outcome links its milestone and, after publication, the
+GitHub release.
 
-The additional release decision does not introduce another test procedure. It
-binds the referenced test results and package checks to the exact candidate,
-confirms agreement between the tag and version declarations, and records the
-explicit maintainer approval. A failed or unresolved check blocks the release
-unless its residual risk is documented and explicitly accepted.
+## Publish
 
-## GitHub releases
+1. Run `node scripts/base-audit.mjs` and decide whether to absorb a newer base
+   release first. Raise the version in all five places, run
+   `npm run i18n:generate` (the translation template names the version), move
+   the entries of `## Unreleased` in `CHANGELOG.md` into a section for the new
+   version (see [changelog](#changelog)) and run `npm run changelog:readme`.
+   Merge this through a pull request.
+2. Run the release workflow as a dry run on the branch or on `main`. It runs
+   every check of the release, but does not publish:
 
-`.github/workflows/release.yml` runs on an exact push of a tag matching `v*`.
-This is a separate tag workflow, not a continuation of the pull-request CI
-workflow. It repeats the complete gate for the tagged repository state, installs
-locked dependencies, and uses the centrally documented
-[CI and release version sources](ci.md#version-sources).
+   ```bash
+   gh workflow run release.yml --ref main -f release_tag=vX.Y.Z
+   ```
 
-The workflow verifies that a semantic `vMAJOR.MINOR.PATCH` tag agrees with
-`package.json`, the plugin header, the PHP constant and `readme.txt`. It then
-runs `npm run plugin:zip` and verifies the checksum, required entries and
-excluded development paths. The relationship between CI, release workflow and
-generated artifacts is shown in the
-[delivery architecture sequence](../architecture/development.md#delivery-architecture).
+3. After the [pre-release acceptance](#pre-release-acceptance), create an
+   annotated tag on the accepted commit and push it. The tag is the approval of
+   the release. The message follows the [naming](#naming) rules.
 
-The single job has `contents: write`; the workflow default remains
-`contents: read`. Its outputs are a GitHub Release with generated notes,
-`yt-playlist-player.zip` and `yt-playlist-player.zip.sha256`; its title and
-type follow the [release naming](#release-naming) rules. Concurrency is per tag
-and is not cancelled in progress. Any failed test, version, checksum or content
-check prevents publication.
+   ```bash
+   git tag -a vX.Y.Z <commit> -m "Release vX.Y.Z Alpha"
+   git push origin vX.Y.Z
+   ```
 
-For acceptance without publication, manually dispatch `Release` on the candidate
-branch with the `release_tag` input matching the intended version. This repeats
-the complete gate, tag/version agreement and package checks. The publication
-step only runs for a push to a `v*` tag. The existing registered Release workflow
-can be dispatched on the candidate branch with `gh workflow run release.yml
---ref BRANCH -f release_tag=v0.2.0`. Do not create a release tag for a CI probe.
+`.github/workflows/release.yml` then runs `npm run test:local` and
+`npm run test:minimum`, compares the tag
+with the versions, builds and checks the ZIP, and creates the release with
+generated notes and both files. Any failed check stops it before publication.
+The job needs `contents: write`; the repository settings must allow this for
+workflow tokens.
 
-The repository's workflow permissions must allow the release job's
-`contents: write` token permission. The tag is the explicit release approval;
-creating and pushing a release tag remains a deliberate maintainer action.
+If the run fails because of the runner or the network, run it again with
+`gh run rerun <run-id> --failed`. If the code has to change, leave the tag
+without a release and publish the next PATCH version. Never move or reuse a
+published tag.
 
-A roadmap outcome links the mutable target milestone. After publication it also
-links the immutable GitHub Release. The release-specific audit record preserves
-the evidence and decisions without turning this procedure into a release log.
+## Naming
 
-Historical acceptance, open items and evidence for individual versions are
-listed in the [release audit index](../audits/releases/index.md).
+The major version of the tag sets title and type of the release:
 
-### Release naming
-
-The tag's major version determines the names and the release type:
-
-| Tag | Annotated tag message | GitHub Release title | GitHub Release type |
+| Tag | Tag message | Release title | Release type |
 | --- | --- | --- | --- |
-| `v0.*` (alpha) | `Release <tag> Alpha` | `<tag> Alpha` | Pre-release; never the repository's "Latest" release |
-| Any other `v*` | `Release <tag>` | `<tag>` | Regular release |
+| `v0.*` | `Release <tag> Alpha` | `<tag> Alpha` | pre-release; never the "Latest" release |
+| any other `v*` | `Release <tag>` | `<tag>` | regular release |
 
-The maintainer creates the annotated tag on the approved commit, for example
-`git tag -a v0.2.0 <commit> -m "Release v0.2.0 Alpha"`. The release workflow
-step "Determine release type" sets the GitHub Release title and type. The step
-also runs in a dry run, whose log shows both for the requested tag.
+The step **Determine release type** sets both. A dry run shows them in its log.

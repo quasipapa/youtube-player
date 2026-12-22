@@ -61,6 +61,12 @@ jobs:
                   cache: npm
             - name: Install locked JavaScript dependencies
               run: npm ci
+            # Only wp-plugin-base itself has these directories; init removes them.
+            - name: Verify the raw template and its initialization
+              if: hashFiles('template-tests/**') != ''
+              run: npm run check:docs && npm run format:check && node --test template-tests/*.test.mjs
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Validate Markdown, links, anchors and traceability
               run: npm run check:docs
             - name: Test CI classification, gate and delivery contracts
@@ -81,8 +87,12 @@ jobs:
                   cache: npm
             - name: Install locked JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Verify versions and metadata
               run: npm run check:versions
+            - name: Load plugin configuration
+              run: node scripts/lib/print-github-env.mjs
             - name: Build production package
               run: npm run plugin:zip
             - name: Verify package contents and checksum
@@ -103,6 +113,8 @@ jobs:
                   cache: npm
             - name: Install JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Install PHP dependencies
               run: npm run composer:install
             - name: Run formatting, lint, tests, translations and build
@@ -122,6 +134,12 @@ jobs:
         steps:
             - name: Check out repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Set up Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Set up PHP
               uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
               with:
@@ -148,6 +166,8 @@ jobs:
                   cache: npm
             - name: Install JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Run JavaScript, CSS and unit checks
               run: npm run lint:js && npm run lint:css && npm run test:js
 
@@ -166,6 +186,8 @@ jobs:
                   cache: npm
             - name: Install JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Run WordPress and browser quality gate
               run: npm run test:local
 
@@ -184,6 +206,8 @@ jobs:
                   cache: npm
             - name: Install JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
             - name: Run E2E against the declared WordPress and PHP minimum
               run: npm run test:minimum
 
@@ -214,6 +238,10 @@ jobs:
                   cache: npm
             - name: Install JavaScript dependencies
               run: npm ci
+            - name: Initialize the template with the example values
+              run: npm run init:example
+            - name: Load plugin configuration
+              run: node scripts/lib/print-github-env.mjs
             - name: Build production package
               run: npm run plugin:zip
             - name: Verify package contents and checksum
@@ -221,10 +249,11 @@ jobs:
             - name: Upload plugin artifact
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
-                  name: yt-playlist-player-ci-${{ github.run_id }}
+                  name: wppb-ci-${{ github.run_id }}
                   path: |
-                      dist/yt-playlist-player.zip
-                      dist/yt-playlist-player.zip.sha256
+                      ${{ env.PACKAGE_ZIP }}
+                      ${{ env.PACKAGE_ZIP }}.sha256
+                  if-no-files-found: error
                   retention-days: 3
 
     ci-gate:
