@@ -48,8 +48,4 @@ protection. A valid playlist loads a youtube-nocookie.com preview in the editor.
 * No new features and no changes to block attributes, markup or privacy
   behavior.
 
-= 0.1.0 =
-
-* Alpha release of the privacy-aware Gutenberg playlist player.
-* Includes playlist parsing, availability checks, navigation, responsive sizing,
-  accessibility support and consent integration.
+Older releases are listed in CHANGELOG.md.
