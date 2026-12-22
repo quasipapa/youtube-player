@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Anonymisierter Plan: WordPress MCP Adapter mit Codex
 
 ## Ziel

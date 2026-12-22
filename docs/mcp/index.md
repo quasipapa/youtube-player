@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # WordPress and Codex MCP excursus
 
 This section records a separate investigation into connecting Codex to a

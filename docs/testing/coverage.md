@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Requirement verification coverage
 
 This matrix maps accepted requirements to automated evidence and reusable manual

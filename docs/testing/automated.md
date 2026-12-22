@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Automated verification
 
 Commands, selection guidance and expected results for focused checks and the
@@ -20,10 +24,27 @@ Requirement-level automated and manual responsibility is maintained in the
   alignment reflow. Tests use local iframe doubles and make no YouTube requests.
 - `tests/accessibility/`: keyboard, focus, status, contrast, forced colors,
   multiple blocks and consent integration with local API doubles.
-- `scripts/ci.test.mjs`: Node test runner checks classification and gate failure
-  behavior, real Git rename diffs, Markdown parsing, version mismatch rejection,
-  the CI concurrency rule and temporary ZIP corruption/content fixtures. Run with `npm run test:ci`;
-  only Node.js, Git and Python are needed.
+- `scripts/*.test.mjs`: Node.js contract tests of the base's scripts:
+  classification and gate, Markdown parsing, version and package checks,
+  the readme changelog and the base upgrade. Run with `npm run test:ci`;
+  only Node.js, Git and Python are needed. These files are managed by
+  wp-plugin-base; a test of this plugin's own scripts goes into a new
+  `scripts/<name>.test.mjs`.
+
+## Vitest projects
+
+The two projects are described in the [test strategy](strategy.md#vitest-projects).
+In this plugin, the browser project holds the editor component suite
+`src/edit.browser.test.jsx`; the frontend, parser, sizing and editor preview
+controller tests stay in jsdom.
+
+The split is the outcome of the pilot in
+[issue #80](https://github.com/quasipapa/youtube-player/issues/80): the 12
+editor component tests passed in jsdom (part of the ~2.5 s jsdom run) and in
+real Chromium (5.5 s wall time including browser start, 0.12 s test time).
+jsdom stays the default for `test:js` and CI's JavaScript job; the browser
+project runs through `test:js:browser` inside `npm run test:local` and reuses
+its Playwright Docker server.
 
 ## CI workflow acceptance
 
@@ -50,16 +71,18 @@ SHAs, job conclusions and unresolved limitations in a dated audit, such as
 
 Release verification uses a manual `Release` dispatch on the candidate branch
 with a matching `release_tag`. All verification must run while publication is
-skipped. See [release acceptance](../operations/releases.md#github-releases).
+skipped. See [publish](../operations/releases.md#publish).
 The registered Release workflow can be dispatched against the implementation
 branch before merge; inspect that run's publication step to confirm it skipped.
 
-Plugin Check runs only against staged production files. Narrow exemptions are
-recorded in its script/configuration and cover block API version 2, the GitHub
-update URI, the YouTube name and explicit bundled translation loading. The
-block deliberately stays on API version 2 until
+Plugin Check runs only against the files of the ZIP, and every error or warning
+fails the gate ([Plugin Check](strategy.md#plugin-check)). The codes that
+`scripts/plugin-check.sh` ignores, each with its reason, cover block API
+version 2, the GitHub update URI, the YouTube name, explicit bundled
+translation loading and the Markdown files the ZIP ships. The block
+deliberately stays on API version 2 until
 [issue #133](https://github.com/quasipapa/youtube-player/issues/133) decides on
-version 3. Other warnings or errors require investigation.
+version 3.
 
 The integration site uses the configured WordPress and PHP test versions: the
 current WordPress release declared as `Tested up to` in `readme.txt`, with a
@@ -69,10 +92,11 @@ compatibility boundaries.
 
 The minimum-platform lane (`npm run test:minimum`, CI job **WordPress minimum
 integration**, also part of the release workflow) runs Plugin Check and
-`tests/e2e/wordpress.pw.js` against the declared WordPress and PHP minimums from
-`.wp-env.minimum.json`. The script fails when the running site reports other
-versions, and `npm run check:docs` fails when the configuration drifts from the
-declared minimums.
+`tests/e2e/wordpress.pw.js` against the plugin's declared WordPress and PHP
+minimums; `scripts/wp-env.sh` starts `.wp-env.minimum.json` on them. The script
+fails when the running site reports other versions, and `npm run check:docs`
+fails when a declaration differs or is below the base minimum
+([platform minimum](../development/versions.md#platform-minimum)).
 
 Plugin Check and the WordPress E2E suite are the only browser-level checks that
 depend on the WordPress version. They therefore run at both ends of the

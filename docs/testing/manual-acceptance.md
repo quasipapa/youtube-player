@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Manual acceptance
 
 These cases complement automation where real external services, human

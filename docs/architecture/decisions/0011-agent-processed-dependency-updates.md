@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0011: Process Dependabot pull requests with a scheduled cloud agent
 
 - Status: Accepted for report-only mode; merging needs a separate approval

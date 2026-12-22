@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0013: Keep agent processes independent of a provider
 
 - Status: Accepted

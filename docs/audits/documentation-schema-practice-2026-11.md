@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Documentation schema in practice, November 2026
 
 - Date: 2026-11-20 to 2026-11-21

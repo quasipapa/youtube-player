@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Task: Dependency review
 
 Role: maintainer support. Process:

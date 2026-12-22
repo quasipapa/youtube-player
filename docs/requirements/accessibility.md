@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Accessibility requirements
 
 <a id="nfr-a11y-001"></a>

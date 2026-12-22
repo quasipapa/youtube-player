@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # YouTube Playlist Player
 
 YouTube Playlist Player is a WordPress plugin for embedding and navigating a
@@ -18,15 +22,18 @@ notes before using it on a public site.
 
 ## Project status
 
-Version 0.2.0 requires WordPress 6.6 or later; see the changelog in `readme.txt`
-for the migration note. Functionally it matches version 0.1.0, which
+Version 0.2.0 requires WordPress 6.6 or later; see the
+[changelog](CHANGELOG.md) for the migration note. Functionally it matches version 0.1.0, which
 implemented the initial functional and non-functional requirements.
 Start with the [documentation index](docs/index.md) for requirements,
 architecture, verification, operations and future development. Planned outcomes
 and uncommitted ideas are kept separately in the [roadmap](docs/roadmap.md) and
 [idea register](docs/ideas.md).
 
-The plugin is distributed through GitHub Releases. Publication in the
+The plugin is built on
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base), which provides
+its tooling and generic documentation. It is distributed through GitHub
+Releases. Publication in the
 WordPress.org Plugin Directory may be considered later.
 
 Support, supported platform versions and the maintenance process are documented
@@ -48,6 +55,7 @@ Install dependencies and start the local WordPress environment:
 
 ```bash
 npm ci
+npm run composer:install
 npm run env:start
 ```
 

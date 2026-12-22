@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Integration contracts
 
 For developers extending a site's use of the plugin.

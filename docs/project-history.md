@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Project history
 
 This page is a concise orientation, not the operational backlog or a duplicate

@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Aktueller Stand: WordPress MCP und Codex
 
 ## Ziel und Anforderungen

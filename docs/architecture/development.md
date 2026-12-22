@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Development architecture
 
 ## Source and generated artifacts
@@ -114,7 +118,7 @@ quality gates install from those locks.
 The CI artifact is short-lived and available only after all independent jobs
 pass. A tag build repeats the complete gate. It then verifies version agreement
 and publishes the deterministic release package; its title and type follow
-the [release naming](../operations/releases.md#release-naming) rules.
+the [release naming](../operations/releases.md#naming) rules.
 
 | Generated artifact | Producer | Consumer or lifetime |
 | --- | --- | --- |

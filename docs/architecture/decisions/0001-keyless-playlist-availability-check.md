@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0001: Keyless playlist availability check
 
 - Status: Accepted – documented retrospectively

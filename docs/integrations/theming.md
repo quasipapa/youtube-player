@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Theme integration
 
 For theme developers. Editorial size and alignment settings are described in

@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Site configuration
 
 For website administrators responsible for enabling the plugin on a site.

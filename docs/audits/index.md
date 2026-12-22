@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Audit records
 
 This section contains dated investigations and verification evidence. An audit

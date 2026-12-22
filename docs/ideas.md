@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Ideas
 
 Ideas preserve possibilities and questions without promising implementation or

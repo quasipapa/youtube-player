@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Runtime architecture
 
 ## Persisted block configuration

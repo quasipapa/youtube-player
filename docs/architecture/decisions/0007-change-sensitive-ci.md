@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0007: Validate documentation always and use a focused metadata gate
 
 - Status: Accepted

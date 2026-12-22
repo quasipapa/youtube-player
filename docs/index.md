@@ -1,9 +1,20 @@
+---
+scope: project
+---
+
 # Project documentation
 
 This is the authoritative entry point for the YouTube Playlist Player
 documentation. It is written for maintainers, contributors, reviewers and AI
 systems. Start here instead of inferring project intent from source files or old
 issue chronology.
+
+The plugin is built on
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base)
+([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)). The base
+manages the files listed in `template-meta/file-classes.json`, including the
+generic development, operations and testing documents; base upgrades replace
+them. The [guides in `using-the-base/`](#using-the-base) explain how.
 
 ## Start by role
 
@@ -17,7 +28,7 @@ for your task. A person may use more than one role's path.
 | WordPress theme and integration developer | [Integration contracts](integrations/index.md), then the applicable theme, consent or attribute contract | Consult [architecture](architecture/overview.md), [requirements](requirements/product.md) and [coverage](testing/coverage.md) for integration work |
 | Plugin developer | [Setup](development/setup.md), [workflow](development/workflow.md), [architecture overview](architecture/overview.md) | Follow the affected [requirements and decisions](traceability.md#requirements-decisions-and-verification), [interfaces](integrations/index.md) and [coverage](testing/coverage.md) |
 | Plugin tester | [Test strategy](testing/strategy.md), [coverage matrix](testing/coverage.md) | Follow linked requirements, [automated suites](testing/automated.md) and [manual cases](testing/manual-acceptance.md); consult [release audits](audits/releases/index.md) for results |
-| Plugin maintainer / release owner | [CI](operations/ci.md), [release process](operations/releases.md), [maintenance](operations/maintenance.md), [dependency updates](operations/dependency-updates.md), [agent tasks](operations/agents/index.md) | Review [coverage gaps](testing/coverage.md), [release audits](audits/releases/index.md), [roadmap](roadmap.md) and [pre-release acceptance](operations/releases.md#pre-release-acceptance) |
+| Plugin maintainer / release owner | [CI](operations/ci.md), [release process](operations/releases.md), [maintenance](operations/maintenance.md), [plugin-specific maintenance](operations/plugin-maintenance.md), [dependency updates](operations/dependency-updates.md), [agent tasks](operations/agents/index.md) | Review [coverage gaps](testing/coverage.md), [release audits](audits/releases/index.md), [roadmap](roadmap.md) and [pre-release acceptance](operations/releases.md#pre-release-acceptance) |
 | Plugin product owner | [Product requirements](requirements/product.md), [quality requirements](requirements/quality.md), [roadmap](roadmap.md) | Assess [ideas](ideas.md), [traceability](traceability.md), [privacy](requirements/privacy.md), [accessibility](requirements/accessibility.md) and [audit findings](audits/index.md) when deciding scope or accepting risk |
 
 ## Working with AI assistance
@@ -62,8 +73,11 @@ are defined in [agent tasks](operations/agents/index.md).
   [audit records](audits/).
 - To operate or release the project, read [CI](operations/ci.md),
   [release packaging](operations/releases.md),
-  [maintenance](operations/maintenance.md) and
+  [maintenance](operations/maintenance.md),
+  [plugin-specific maintenance](operations/plugin-maintenance.md) and
   [dependency updates](operations/dependency-updates.md).
+- To absorb a new release of wp-plugin-base, follow
+  [base updates](operations/maintenance.md#base-updates).
 - As an editor, start with [block configuration](user/configuration.md),
   [appearance](user/appearance.md) and [privacy for editors](user/privacy.md).
 - As a website administrator, follow [site configuration](operations/site-configuration.md).
@@ -85,6 +99,8 @@ are defined in [agent tasks](operations/agents/index.md).
 | Where are dated audit findings and mitigations recorded? | `docs/audits/` |
 | Where is the separate WordPress/Codex MCP investigation? | `docs/mcp/` |
 | How do CI, packaging, release and maintenance work? | `docs/operations/` |
+| Which files does wp-plugin-base manage? | `template-meta/file-classes.json` and `template-meta/base-lock.json` |
+| What changed in each release? | `CHANGELOG.md` |
 | What might or will be developed next? | `docs/ideas.md` and `docs/roadmap.md` |
 | What work is currently actionable? | GitHub issues and milestones |
 | What was actually shipped? | Git tags, GitHub releases and release notes |
@@ -101,3 +117,41 @@ The [documentation policy](documentation-policy.md) defines identifiers,
 statuses, links, ownership, change impact and release reconciliation. It also
 states what must be explicit so that a human or AI system can build a
 functionally equivalent implementation rather than reproduce source bytes.
+
+## Using the base
+
+- [Build a plugin on the base](using-the-base/build.md) — project setup and
+  quality gate of plugins built on wp-plugin-base.
+- [Absorb base updates](using-the-base/upgrade.md) — audit and controlled
+  upgrades via `template-meta/base-lock.json`.
+- [Adopt the base](using-the-base/adopt.md) — how this plugin was moved onto
+  the base.
+- [Use the agent skill](using-the-base/skills.md) — `create`, `audit` and
+  `upgrade` with the skill of the base repository.
+- [Known Dependabot alerts](using-the-base/known-alerts.md) — alerts of the
+  base toolchain that the base cannot fix, and how to dismiss them.
+
+## Plugin-specific documents
+
+Roles of the documents and directories that the
+[document roles](documentation-policy.md#document-roles) of the policy do not
+name. One line each: the document, its role, and what it must not contain.
+
+- `operations/plugin-maintenance.md` — maintenance that only this plugin needs
+  (YouTube, its dependency process and audit records); not the general support,
+  security, update and review process of `operations/maintenance.md`.
+- `operations/dependency-updates.md` — how open Dependabot pull requests are
+  assessed and merged; not which updates Dependabot proposes.
+- `operations/agents/` — provider-neutral tasks for AI agents and the
+  configuration that starts them; not the rules of the processes they perform.
+- `.claude/agents/` — the provider-specific start of an agent role; only a
+  pointer to its task in `operations/agents/`.
+- `mcp/` — the separate WordPress/Codex MCP investigation with its own index;
+  not part of the plugin's development workflow. A change to it updates its
+  index.
+- `project-history.md` — a short orientation on how the project came about;
+  like a dated record it keeps the facts of their time. Not current policy, not
+  the backlog.
+- `ANFORDERUNGEN-UND-UMSETZUNGSPLAN.md` — the German entry point kept for old
+  links; it only links to the current documents and is no second source of
+  requirements.

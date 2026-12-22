@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0004: Serve editor previews through an authenticated same-origin document
 
 - Status: Accepted – documented retrospectively

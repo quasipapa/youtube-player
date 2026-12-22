@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0009: WordPress 6.6 minimum for the shared React JSX runtime
 
 - Status: Accepted

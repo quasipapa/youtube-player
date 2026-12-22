@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0010: Up-to-date pull requests and verified main commits
 
 - Status: Accepted

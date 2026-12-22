@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # ADR 0006: Publish a reproducible, allowlisted release package
 
 - Status: Accepted – documented retrospectively

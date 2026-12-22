@@ -1,3 +1,7 @@
+---
+scope: project
+---
+
 # Roadmap
 
 The roadmap describes desired outcomes and order. GitHub issues contain concrete
