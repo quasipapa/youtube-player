@@ -42,8 +42,11 @@ Write the report in English and keep it short:
 - **Decision needed:** for each case D, the question to the maintainer and your
   recommendation;
 - one mention of `@quasipapa` if there is at least one case C or D;
-- last line: what was merged or changed, or in report-only mode
-  `Report-only mode: nothing was merged or changed.`
+- **Prepared:** for each implementation, the pull request, the result of the
+  review and the rounds of rework;
+- last line: what was merged or changed. In report-only mode
+  `Report-only mode: nothing was merged or changed.`, in prepare mode
+  `Prepare mode: nothing was merged.`
 
 Leave out a section that would be empty.
 
