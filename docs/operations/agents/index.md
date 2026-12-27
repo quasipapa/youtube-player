@@ -116,8 +116,8 @@ Status: active for the dependency review and implementation in prepare mode.
 | Repository | `https://github.com/quasipapa/youtube-player` |
 | Environment | `Default` |
 | Connectors | None |
-| Model | `claude-opus-5-5` |
-| Permitted tools | `Bash`, `Read`, `Glob`, `Grep`, `Agent`, `Edit`, `Write`; the last two are for the developer |
+| Model | `claude-opus-5-6` |
+| Tools | No setting. A run has the standard tools of a cloud session, including `Agent`, `Edit` and `Write`; the start prompt limits their use |
 | Prompt | [Start prompt of the dependency review](#dependency-review) |
 | Notification | Push notification through the Claude app, if the run offers it |
 
