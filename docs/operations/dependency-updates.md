@@ -35,15 +35,15 @@ agent changes this document, the [agent tasks](agents/index.md), the related ADR
 
 ## Current mode
 
-**Report only.** Maintainer support assesses pull requests and reports, including
-a plan where something has to be changed. The developer is not started. Nothing
-is merged, pushed or changed, except for comments on the
+**Prepare.** Maintainer support assesses pull requests, writes a plan for cases B
+and C, has the developer implement it and reviews the result. The maintainer
+merges everything. Reports go to the
 [report issue #176](https://github.com/quasipapa/youtube-player/issues/176).
 
 | Mode | Maintainer support | Developer | Maintainer |
 | --- | --- | --- | --- |
-| Report only (active) | Assesses, plans and reports | Not started | Implements and merges |
-| Prepare (not active) | Additionally reviews implementations | Implements cases B and C | Merges everything |
+| Report only (not active) | Assesses, plans and reports | Not started | Implements and merges |
+| Prepare (active) | Additionally reviews implementations | Implements cases B and C | Merges everything |
 | Merge (not active) | Additionally merges cases A and B | Implements cases B and C | Merges case C, decides case D |
 
 The modes are introduced in this order.
@@ -145,7 +145,9 @@ states:
 - the branch to work on: the Dependabot branch for case B, a new `feature/`
   branch from `main` for case C;
 - the files that may be changed, and the steps;
-- the checks to run and the expected result;
+- the checks to run and the expected result. Checks that the
+  [environment of the agent](agents/index.md#provider-configurations) cannot run
+  are named as left to **CI gate**, which must pass before the result is accepted;
 - affected documentation according to the
   [document update rules](../documentation-policy.md#document-update-rules).
 
