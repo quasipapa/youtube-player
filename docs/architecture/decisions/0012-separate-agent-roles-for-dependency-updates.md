@@ -4,8 +4,9 @@ scope: project
 
 # ADR 0012: Separate review and implementation in dependency updates
 
-- Status: Accepted; the developer role is not active yet. The location of the role
-  definition is superseded by [ADR 0013](0013-provider-neutral-agent-processes.md)
+- Status: Accepted; the developer role is active in prepare mode since 2026-12-27.
+  The location of the role definition is superseded by
+  [ADR 0013](0013-provider-neutral-agent-processes.md)
 - Date of decision: 2026-12-20
 - Evidence: processing of #164, #165, #167–#170 and #171 on 2026-12-20; proposal
   of the project owner
