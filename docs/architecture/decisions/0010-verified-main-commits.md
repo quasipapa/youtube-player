@@ -4,7 +4,9 @@ scope: project
 
 # ADR 0010: Up-to-date pull requests and verified main commits
 
-- Status: Accepted
+- Status: Accepted; wp-plugin-base owns the tooling
+  since [ADR 0014](0014-built-on-wp-plugin-base.md), see the base's
+  [ADR 0018](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0018-verified-main-commits.md)
 - Date of decision: 2026-11-21
 - Evidence: maintenance series #117–#138, recorded in the
   [documentation schema audit](../../audits/documentation-schema-practice-2026-11.md)

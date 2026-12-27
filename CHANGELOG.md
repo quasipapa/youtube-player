@@ -10,6 +10,12 @@ copies the current release into `readme.txt`.
 
 ## Unreleased
 
+### For developers
+
+- wp-plugin-base v0.6.0. Its new managed documents, such as the
+  [agent rules](docs/development/agent-rules.md) and the
+  [reading guide](docs/reading-guide.md), replace the plugin's own copies.
+
 ## 0.2.1
 
 - Tested up to WordPress 7.2.

@@ -4,7 +4,9 @@ scope: project
 
 # ADR 0006: Publish a reproducible, allowlisted release package
 
-- Status: Accepted – documented retrospectively
+- Status: Accepted – documented retrospectively; wp-plugin-base owns the tooling
+  since [ADR 0014](0014-built-on-wp-plugin-base.md), see the base's
+  [ADR 0015](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0015-reproducible-release-package.md)
 - Date of decision: 2026-09-10
 - Evidence: commits `c94f17d`, `a7e62c3`, `31460ca`; `scripts/build-zip.sh`
 - Affected requirements: [NFR-007](../../requirements/quality.md#nfr-007),

@@ -38,6 +38,6 @@ record the decisions made before the adoption of the base.
 
 ## Release records
 
-Each release has an acceptance record in the
-[release audits](../audits/releases/index.md). It names the manual privacy,
-accessibility and theme checks that were repeated.
+The [release records](releases.md#release-record) are listed in the
+[release audits](../audits/releases/index.md). For this plugin, a record also
+names the manual privacy, accessibility and theme checks that were repeated.

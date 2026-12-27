@@ -4,7 +4,9 @@ scope: project
 
 # ADR 0007: Validate documentation always and use a focused metadata gate
 
-- Status: Accepted
+- Status: Accepted; wp-plugin-base owns the tooling
+  since [ADR 0014](0014-built-on-wp-plugin-base.md), see the base's
+  [ADR 0016](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0016-documentation-checks-and-metadata-gate.md)
 - Date of decision: 2026-11-01
 - Evidence: project owner decisions recorded in [issue #73](https://github.com/quasipapa/youtube-player/issues/73)
 - Affected requirements: [NFR-006](../../requirements/quality.md#nfr-006),

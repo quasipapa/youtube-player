@@ -93,7 +93,7 @@ before a Go/No-Go.
 ## IDEA-006 – Automated detection of duplicated documentation
 
 **Scope:** documentation, development\
-**Status:** idea
+**Status:** deferred
 
 The [single source](documentation-policy.md#single-source) rule is enforced
 automatically only for version numbers, through the
@@ -112,3 +112,8 @@ Open questions:
 - How are intended repetitions allowlisted, for example the pull request
   template?
 - Should the check stay a report, or fail CI once false positives are rare?
+
+**Outcome:** deferred by the maintainer on 2026-12-27. A trial on 2026-12-23
+searched the documents for sequences of eight words that appear more than once.
+It gave seven matches, all harmless. The real contradictions were outdated or
+reworded statements, which a comparison of the wording does not find.
