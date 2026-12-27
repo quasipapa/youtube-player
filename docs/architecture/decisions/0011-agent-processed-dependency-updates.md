@@ -4,7 +4,8 @@ scope: project
 
 # ADR 0011: Process Dependabot pull requests with a scheduled cloud agent
 
-- Status: Accepted for report-only mode; merging needs a separate approval
+- Status: Accepted; prepare mode approved on 2026-12-27, merging needs a separate
+  approval
 - Date of decision: 2026-12-20
 - Evidence: processing of #164, #165 and #167–#170 on 2026-12-20, including the
   prerequisite fix #171

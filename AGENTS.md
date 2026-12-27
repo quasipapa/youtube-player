@@ -143,7 +143,9 @@ Releases: a `v*` tag triggers `release.yml`
 ## Definition of done for agent tasks
 
 1. `npm run check` green; for code, test or dependency changes additionally
-   `npm run test:local` green.
+   `npm run test:local` green. In the
+   [dependency update process](docs/operations/dependency-updates.md#implementation-plan),
+   the checks of the plan and a green **CI gate** take their place.
 2. Coding standards pass without new errors.
 3. Documentation updated per the documentation policy; `npm run check:docs` green.
 4. PR template including the documentation-impact questions answered.
