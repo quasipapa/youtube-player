@@ -26,6 +26,9 @@ document and [AGENTS.md](../../../AGENTS.md) before you change anything.
    pass, unless the plan says so.
 5. Commit with a message that explains why, and push only to the branch named in
    the plan.
+6. For case C, open a pull request from that branch to `main` with the
+   [pull request template](../../../.github/pull_request_template.md). For case B,
+   the Dependabot pull request already exists.
 
 ## Limits
 
