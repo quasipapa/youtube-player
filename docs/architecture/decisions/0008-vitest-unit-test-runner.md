@@ -4,7 +4,9 @@ scope: project
 
 # ADR 0008: Migrate the JavaScript unit suite from Jest to Vitest 5
 
-- Status: Accepted
+- Status: Accepted; wp-plugin-base owns the tooling
+  since [ADR 0014](0014-built-on-wp-plugin-base.md), see the base's
+  [ADR 0017](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0017-vitest-unit-test-runner.md)
 - Date of decision: 2026-11-01
 - Evidence: project owner decision recorded in [issue #79](https://github.com/quasipapa/youtube-player/issues/79)
 - Affected requirements: [NFR-005](../../requirements/quality.md#nfr-005),

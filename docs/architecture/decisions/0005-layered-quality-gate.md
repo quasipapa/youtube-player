@@ -4,7 +4,9 @@ scope: project
 
 # ADR 0005: Use a layered, reproducible quality gate
 
-- Status: Accepted – documented retrospectively
+- Status: Accepted – documented retrospectively; wp-plugin-base owns the tooling
+  since [ADR 0014](0014-built-on-wp-plugin-base.md), see the base's
+  [ADR 0014](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0014-layered-quality-gate.md)
 - Date of decision: 2026-09-08
 - Evidence: commits `49204b0`, `67b30f0`; `.github/workflows/ci.yml`
 - Affected requirements: [NFR-006](../../requirements/quality.md#nfr-006),

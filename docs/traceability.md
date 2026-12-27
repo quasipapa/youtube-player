@@ -45,7 +45,7 @@ The decision on Block API version 3, [IDEA-005](ideas.md#idea-005), is open in
 [issue #133](https://github.com/quasipapa/youtube-player/issues/133).
 Automated detection of duplicated documentation for the
 [single source](documentation-policy.md#single-source) rule is collected as
-[IDEA-006](ideas.md#idea-006); it is not yet actionable.
+[IDEA-006](ideas.md#idea-006), which is deferred after a trial.
 The agent-based processing of Dependabot pull requests
 ([NFR-009](requirements/quality.md#nfr-009)) is on trial in
 [issue #176](https://github.com/quasipapa/youtube-player/issues/176). Its

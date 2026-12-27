@@ -39,16 +39,9 @@ according to [SECURITY.md](SECURITY.md), not through a public issue.
 
 ## Development environment
 
-Development runs on a Linux development host: WSL 2 on Windows, or Ubuntu or
-Debian, either locally or on a remote machine reached over SSH. Required tools on
-the development host:
-
-- Git
-- Docker Engine with the Docker Compose plugin
-- Node.js and npm meeting the current
-  [project version matrix](docs/development/versions.md)
-
-Install dependencies and start the local WordPress environment:
+Development runs on a Linux host (WSL 2, Ubuntu or Debian) with Git, Docker,
+Node.js and npm. [Development setup](docs/development/setup.md) lists the
+requirements and covers the local WordPress sites and remote hosts.
 
 ```bash
 npm ci
@@ -56,22 +49,12 @@ npm run composer:install
 npm run env:start
 ```
 
-WordPress is then available at <http://localhost:8888>. The default `wp-env`
-credentials are `admin` / `password` and must only be used for local development.
-On a remote development host, open the site through SSH port forwarding and keep
-its ports closed to other machines; see
-[remote development](docs/development/setup.md#remote-development).
-
-
 Run the complete local quality gate, including the isolated WordPress
 integration test and Plugin Check:
 
 ```bash
 npm run test:local
 ```
-
-Additional setup and troubleshooting information is available in
-[development setup](docs/development/setup.md).
 
 ## Player appearance
 

@@ -2,134 +2,82 @@
 scope: project
 ---
 
-# Project documentation
+# Documentation index — YouTube Playlist Player
 
-This is the authoritative entry point for the YouTube Playlist Player
-documentation. It is written for maintainers, contributors, reviewers and AI
-systems. Start here instead of inferring project intent from source files or old
-issue chronology.
+The documents of this plugin. The [reading guide](reading-guide.md) has the
+reading paths by role, the sources of truth and every document that
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base) manages, such as
+setup, CI, releases and the binding
+[documentation policy](documentation-policy.md). Base upgrades keep the guide
+current; this index belongs to the plugin
+([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)).
 
-The plugin is built on
-[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base)
-([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)). The base
-manages the files listed in `template-meta/file-classes.json`, including the
-generic development, operations and testing documents; base upgrades replace
-them. The [guides in `using-the-base/`](#using-the-base) explain how.
+## User guidance
 
-## Start by role
+For WordPress editors:
 
-Follow the starting documents in the listed order, then select further reading
-for your task. A person may use more than one role's path.
+- [Block configuration](user/configuration.md) — settings of the block and its
+  [messages](user/configuration.md#understand-messages).
+- [Appearance](user/appearance.md) — size, alignment and presentation.
+- [Privacy](user/privacy.md) — what visitors see and when YouTube is contacted.
 
-| Role | Start here | Further reading for typical tasks |
-| --- | --- | --- |
-| WordPress editor | [Block configuration](user/configuration.md), [appearance](user/appearance.md), [privacy](user/privacy.md) | Understand playback and availability messages in the [message guide](user/configuration.md#understand-messages) |
-| WordPress website administrator | [Site configuration](operations/site-configuration.md), [supported platforms](operations/maintenance.md#supported-platforms) | Verify the site with [manual acceptance](testing/manual-acceptance.md); install release candidates using the [release procedure](operations/releases.md) |
-| WordPress theme and integration developer | [Integration contracts](integrations/index.md), then the applicable theme, consent or attribute contract | Consult [architecture](architecture/overview.md), [requirements](requirements/product.md) and [coverage](testing/coverage.md) for integration work |
-| Plugin developer | [Setup](development/setup.md), [workflow](development/workflow.md), [architecture overview](architecture/overview.md) | Follow the affected [requirements and decisions](traceability.md#requirements-decisions-and-verification), [interfaces](integrations/index.md) and [coverage](testing/coverage.md) |
-| Plugin tester | [Test strategy](testing/strategy.md), [coverage matrix](testing/coverage.md) | Follow linked requirements, [automated suites](testing/automated.md) and [manual cases](testing/manual-acceptance.md); consult [release audits](audits/releases/index.md) for results |
-| Plugin maintainer / release owner | [CI](operations/ci.md), [release process](operations/releases.md), [maintenance](operations/maintenance.md), [plugin-specific maintenance](operations/plugin-maintenance.md), [dependency updates](operations/dependency-updates.md), [agent tasks](operations/agents/index.md) | Review [coverage gaps](testing/coverage.md), [release audits](audits/releases/index.md), [roadmap](roadmap.md) and [pre-release acceptance](operations/releases.md#pre-release-acceptance) |
-| Plugin product owner | [Product requirements](requirements/product.md), [quality requirements](requirements/quality.md), [roadmap](roadmap.md) | Assess [ideas](ideas.md), [traceability](traceability.md), [privacy](requirements/privacy.md), [accessibility](requirements/accessibility.md) and [audit findings](audits/index.md) when deciding scope or accepting risk |
+For WordPress website administrators:
 
-## Working with AI assistance
+- [Site configuration](operations/site-configuration.md) — site-wide settings and
+  responsibilities.
 
-AI assistance follows the reading path for the role being performed, such as
-plugin developer or tester.
+## Integrations
 
-1. Read the applicable repository and agent instructions, starting with
-   [AGENTS.md](../AGENTS.md).
-2. Consult the [documentation policy](documentation-policy.md) and the relevant
-   role's reading path above.
-3. Identify the requirements, interfaces and evidence affected by the task.
-4. Apply the [document update rules](documentation-policy.md#document-update-rules)
-   when preparing changes.
+- [Integration contracts](integrations/index.md) — for theme and integration
+  developers: [block attributes](integrations/block-attributes.md),
+  [consent](integrations/consent.md) and [theming](integrations/theming.md).
 
-Binding agent instructions remain in their designated instruction files. Recurring
-tasks that agents perform on their own, and how they are started with a provider,
-are defined in [agent tasks](operations/agents/index.md).
+## Requirements
 
-## Look up by question
+- [Product](requirements/product.md) — functional requirements (FR-NNN).
+- [Quality](requirements/quality.md) — non-functional requirements (NFR-NNN).
+- [Privacy](requirements/privacy.md) — privacy requirements (NFR-PRIV-NNN).
+- [Accessibility](requirements/accessibility.md) — accessibility requirements
+  (NFR-A11Y-NNN).
 
-- To understand the product, read the [product requirements](requirements/product.md),
-  [quality requirements](requirements/quality.md), [privacy requirements](requirements/privacy.md)
-  and [accessibility requirements](requirements/accessibility.md).
-- To understand or recreate the implementation, read the
-  [architecture overview](architecture/overview.md),
-  [runtime architecture](architecture/runtime.md),
-  [development architecture](architecture/development.md) and the
-  [architecture decisions](architecture/decisions/).
-- To build or change the project, use the
-  [project version matrix](development/versions.md),
-  [local setup](development/setup.md) and the
-  [development workflow](development/workflow.md).
-- To continue the separate WordPress/Codex MCP investigation, start with the
-  [MCP status and reading path](mcp/index.md). This material is an excursus and
-  is not part of the plugin's core development workflow.
-- To verify behavior, use the [test strategy](testing/strategy.md),
-  [requirement coverage](testing/coverage.md),
-  [automated checks](testing/automated.md) and
-  [manual acceptance checks](testing/manual-acceptance.md).
-- To inspect dated investigations and their evidence, use the
-  [audit records](audits/).
-- To operate or release the project, read [CI](operations/ci.md),
-  [release packaging](operations/releases.md),
-  [maintenance](operations/maintenance.md),
-  [plugin-specific maintenance](operations/plugin-maintenance.md) and
-  [dependency updates](operations/dependency-updates.md).
-- To absorb a new release of wp-plugin-base, follow
-  [base updates](operations/maintenance.md#base-updates).
-- As an editor, start with [block configuration](user/configuration.md),
-  [appearance](user/appearance.md) and [privacy for editors](user/privacy.md).
-- As a website administrator, follow [site configuration](operations/site-configuration.md).
-- As a theme or consent-adapter developer, use [integration contracts](integrations/index.md).
-- To understand future work and its provenance, read the [roadmap](roadmap.md),
-  [ideas](ideas.md), [traceability index](traceability.md) and
-  [project history](project-history.md).
+## Architecture
 
-### Sources of truth
+- [Overview](architecture/overview.md) — boundaries, public interfaces and
+  invariants.
+- [Runtime](architecture/runtime.md) — flows in the editor and on the frontend.
+- [Layout](architecture/layout.md) — player sizing and responsive behavior.
+- [Development](architecture/development.md) — what PHP, JavaScript and SCSS
+  own.
+- [Decisions](architecture/decisions/) — ADRs, indexed in the
+  [overview](architecture/overview.md#architecture-decisions).
 
-| Question | Authoritative source |
-| --- | --- |
-| What must the product do? | `docs/requirements/` |
-| How do editors use the block? | `docs/user/` |
-| Which public interfaces can developers integrate with? | `docs/integrations/` |
-| How is the system structured and why? | `docs/architecture/` and its ADRs |
-| How is a change built and verified? | `docs/development/` and `docs/testing/` |
-| Which platform, tool and test versions are current? | `docs/development/versions.md` |
-| Where are dated audit findings and mitigations recorded? | `docs/audits/` |
-| Where is the separate WordPress/Codex MCP investigation? | `docs/mcp/` |
-| How do CI, packaging, release and maintenance work? | `docs/operations/` |
-| Which files does wp-plugin-base manage? | `template-meta/file-classes.json` and `template-meta/base-lock.json` |
-| What changed in each release? | `CHANGELOG.md` |
-| What might or will be developed next? | `docs/ideas.md` and `docs/roadmap.md` |
-| What work is currently actionable? | GitHub issues and milestones |
-| What was actually shipped? | Git tags, GitHub releases and release notes |
-| What code is currently executed? | The source tree and generated production build |
+## Testing
 
-Documentation describes required behavior, stable contracts and architectural
-intent. Source code remains the authoritative implementation. When the two
-disagree, the discrepancy must be resolved explicitly; neither is silently
-assumed to supersede the other.
+- [Automated verification](testing/automated.md) — what runs where.
+- [Coverage](testing/coverage.md) — requirement-to-test mapping and gaps.
+- [Manual acceptance](testing/manual-acceptance.md) — reusable manual cases
+  (MAN-NNN).
 
-## Documentation governance
+## Operations
 
-The [documentation policy](documentation-policy.md) defines identifiers,
-statuses, links, ownership, change impact and release reconciliation. It also
-states what must be explicit so that a human or AI system can build a
-functionally equivalent implementation rather than reproduce source bytes.
+For plugin maintainers, in addition to the managed documents:
 
-## Using the base
+- [Plugin-specific maintenance](operations/plugin-maintenance.md) — YouTube, the
+  dependency process and release records.
+- [Dependency updates](operations/dependency-updates.md) — how Dependabot pull
+  requests are assessed and merged.
+- [Agent tasks](operations/agents/index.md) — recurring tasks that AI agents
+  perform on their own, and how a provider starts them.
 
-- [Build a plugin on the base](using-the-base/build.md) — project setup and
-  quality gate of plugins built on wp-plugin-base.
-- [Absorb base updates](using-the-base/upgrade.md) — audit and controlled
-  upgrades via `template-meta/base-lock.json`.
-- [Adopt the base](using-the-base/adopt.md) — how this plugin was moved onto
-  the base.
-- [Use the agent skill](using-the-base/skills.md) — `create`, `audit` and
-  `upgrade` with the skill of the base repository.
-- [Known Dependabot alerts](using-the-base/known-alerts.md) — alerts of the
-  base toolchain that the base cannot fix, and how to dismiss them.
+## Planning and evidence
+
+- [Ideas](ideas.md) — uncommitted possibilities (IDEA-NNN).
+- [Roadmap](roadmap.md) — desired outcomes (RM-NNN).
+- [Traceability](traceability.md) — from ideas and outcomes to releases.
+- [Audits](audits/index.md) — dated investigations and evidence, including the
+  [release audits](audits/releases/index.md).
+- [Project history](project-history.md) — how the project came about.
+- [WordPress/Codex MCP investigation](mcp/index.md) — a separate excursus.
 
 ## Plugin-specific documents
 
