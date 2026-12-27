@@ -27,12 +27,14 @@ Open Dependabot pull requests are assessed and merged as
 [dependency updates](dependency-updates.md) describes
 ([ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md)).
 
-The reasons and removal criteria of the plugin's `overrides` entries are in the
-dependency audit records for
-[issue #63](../audits/dependency-audit-63.md),
+The plugin currently has no `overrides` entries of its own: all entries in
+`package.json` come from wp-plugin-base. [Overrides](maintenance.md#overrides)
+links to their reasons and says how to record an entry that the plugin adds.
+
+The dependency audits for [issue #63](../audits/dependency-audit-63.md),
 [issue #147](../audits/dependency-audit-147.md) and
-[December 2026](../audits/dependency-audit-2026-12.md). The latest record holds
-the current criterion of every entry.
+[December 2026](../audits/dependency-audit-2026-12.md) are history: they
+record the decisions made before the adoption of the base.
 
 ## Release records
 
