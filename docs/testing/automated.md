@@ -16,8 +16,9 @@ Requirement-level automated and manual responsibility is maintained in the
 - `src/*.test.{js,jsx}` (jsdom) and `src/*.browser.test.jsx` (Vitest Browser
   Mode, real Chromium) plus `assets/js/*.test.js`: editor, frontend, parser,
   sizing, internationalization and editor preview controller.
-- `tests/e2e/wordpress.pw.js`: Gutenberg persistence and frontend privacy gate,
-  run against the integration site and the minimum-platform site.
+- `tests/e2e/wordpress.pw.js`: Gutenberg persistence, frontend privacy gate, and
+  the preview and availability check in the iframed editor canvas with local
+  YouTube doubles, run against the integration site and the minimum-platform site.
 - `tests/responsive/`: production markup at representative dimensions, portrait
   and landscape ratios, separate and combined size limits, narrow columns and
   alignment reflow. Tests use local iframe doubles and make no YouTube requests.
@@ -51,7 +52,8 @@ the Playwright suites that need no WordPress site are `tests/responsive/` and
 `tests/accessibility/`: they render `src/render.php` with the PHP of the pinned
 Composer image and the unit-test stubs.
 
-The block deliberately stays on Block API version 2 until
-[issue #133](https://github.com/quasipapa/youtube-player/issues/133) decides on
-version 3. Plugin Check would report this version as too low; the gate ignores
-that code.
+The block declares Block API version 3
+([ADR 0015](../architecture/decisions/0015-block-api-version-3.md)). The gate
+would not report a lower version, because the base ignores that Plugin Check
+code. On the minimum WordPress version, the E2E suite fails instead: the editor
+canvas is not iframed there with a lower version.
