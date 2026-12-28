@@ -10,8 +10,16 @@ copies the current release into `readme.txt`.
 
 ## Unreleased
 
+- On WordPress versions before 7.1, the block no longer prevents the editor from
+  showing the content in an iframe, as newer versions always do. Wide and full
+  blocks can have a slightly different width in the editor. The public page is
+  unchanged.
+
 ### For developers
 
+- The block declares Block API version 3, which ends the deprecation notice of
+  WordPress 6.9 and later
+  ([ADR 0015](docs/architecture/decisions/0015-block-api-version-3.md)).
 - wp-plugin-base v0.6.0. Its new managed documents, such as the
   [agent rules](docs/development/agent-rules.md) and the
   [reading guide](docs/reading-guide.md), replace the plugin's own copies.

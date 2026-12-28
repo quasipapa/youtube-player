@@ -89,6 +89,9 @@ in an iframe, which affects the editor preview, the availability check and
 editor styles. The issue collects the decision criteria and the spike result
 before a Go/No-Go.
 
+**Outcome:** adopted in
+[ADR 0015](architecture/decisions/0015-block-api-version-3.md).
+
 <a id="idea-006"></a>
 ## IDEA-006 – Automated detection of duplicated documentation
 

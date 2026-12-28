@@ -74,7 +74,7 @@ Editable assets and block metadata live in `src/`. PHP helpers live in
 | --- | --- | --- |
 | Public page before activation | WordPress document → local `.ytpp-player` markup | Keep the initial consent UI on the site origin; no YouTube iframe exists |
 | Public page after activation | WordPress document → `.ytpp-player__target` → cross-origin `youtube-nocookie.com` iframe | Keep plugin navigation in the host document while YouTube owns the embedded player document |
-| Editor preview | Gutenberg editor document → same-origin `admin-ajax.php` preview document → cross-origin `youtube-nocookie.com` iframe | Give the YouTube embed a normal HTTP(S) site origin even when the Gutenberg canvas uses a `blob:` URL |
+| Editor preview | Gutenberg editor document → editor canvas, usually an iframe → same-origin `admin-ajax.php` preview document → cross-origin `youtube-nocookie.com` iframe | Give the YouTube embed a normal HTTP(S) site origin even when the Gutenberg canvas uses a `blob:` URL |
 | Availability check | Gutenberg inspector → hidden same-origin check document → YouTube IFrame API and `youtube-nocookie.com` iframe | Isolate the explicit check and return only a classified result through validated `postMessage` |
 
 The plugin can create, replace and remove an iframe element. It cannot inspect
@@ -137,3 +137,4 @@ See [runtime flows](runtime.md) and [development architecture](development.md).
 - [ADR 0012: Separate review and implementation in dependency updates](decisions/0012-separate-agent-roles-for-dependency-updates.md) (location of the role definition superseded by ADR 0013)
 - [ADR 0013: Keep agent processes independent of a provider](decisions/0013-provider-neutral-agent-processes.md)
 - [ADR 0014: Build the plugin on wp-plugin-base](decisions/0014-built-on-wp-plugin-base.md)
+- [ADR 0015: Declare Block API version 3](decisions/0015-block-api-version-3.md)

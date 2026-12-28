@@ -64,8 +64,6 @@ Roadmap- and idea-backed work that is still open:
 - [Issue #137](https://github.com/quasipapa/youtube-player/issues/137) decides
   whether to extract the documentation schema as a reusable template
   ([RM-005](roadmap.md#rm-005), [IDEA-001](ideas.md#idea-001)).
-- [Issue #133](https://github.com/quasipapa/youtube-player/issues/133) decides
-  on Block API version 3 ([IDEA-005](ideas.md#idea-005)).
 
 See the [roadmap](roadmap.md) for desired outcomes and the
 [open issues](https://github.com/quasipapa/youtube-player/issues) for current
