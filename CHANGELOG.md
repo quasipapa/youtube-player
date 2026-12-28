@@ -15,6 +15,9 @@ copies the current release into `readme.txt`.
 - wp-plugin-base v0.6.0. Its new managed documents, such as the
   [agent rules](docs/development/agent-rules.md) and the
   [reading guide](docs/reading-guide.md), replace the plugin's own copies.
+- The title of the player iframe is one translatable string with the video
+  position, instead of two joined strings. Its English and German text is
+  unchanged.
 
 ## 0.2.1
 
