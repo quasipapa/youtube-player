@@ -24,6 +24,9 @@
 			],
 			"Consent was withdrawn. The playlist is stopped.": [
 				"Die Zustimmung wurde widerrufen. Die Playlist wurde gestoppt."
+			],
+			"YouTube playlist player: Video %1$d of %2$d": [
+				"YouTube-Playlist-Player: Video %1$d von %2$d"
 			]
 		}
 	}

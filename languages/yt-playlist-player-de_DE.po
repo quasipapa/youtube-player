@@ -57,7 +57,7 @@ msgid "Load YouTube playlist"
 msgstr "YouTube-Playlist laden"
 
 #: src/render.php:74
-#: src/view.js:420
+#: src/view.js:423
 msgid "The video playlist is loading."
 msgstr "Die Video-Playlist wird geladen."
 
@@ -242,8 +242,7 @@ msgstr "%1$d / %2$d"
 #: src/render.php:57
 #: src/render.php:59
 #: src/render.php:61
-#: src/view.js:271
-#: src/view.js:335
+#: src/view.js:338
 msgid "YouTube playlist player"
 msgstr "YouTube-Playlist-Player"
 
@@ -286,10 +285,16 @@ msgstr "Playlist erneut laden"
 msgid "Video %1$d of %2$d"
 msgstr "Video %1$d von %2$d"
 
-#: src/view.js:394
+#: src/view.js:397
 msgid "Loading is blocked by the consent manager."
 msgstr "Das Laden wird durch die Einwilligungsverwaltung blockiert."
 
-#: src/view.js:467
+#: src/view.js:470
 msgid "Consent was withdrawn. The playlist is stopped."
 msgstr "Die Zustimmung wurde widerrufen. Die Playlist wurde gestoppt."
+
+#. translators: 1: Current video number. 2: Total number of videos.
+#: src/view.js:271
+#, js-format
+msgid "YouTube playlist player: Video %1$d of %2$d"
+msgstr "YouTube-Playlist-Player: Video %1$d von %2$d"

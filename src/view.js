@@ -264,15 +264,18 @@ function updatePosition( container, player ) {
 			'.ytpp-player__screen-reader-text'
 		).textContent = description;
 		position.setAttribute( 'aria-label', description );
-		container
-			.querySelector( 'iframe' )
-			?.setAttribute(
-				'title',
-				`${ __(
-					'YouTube playlist player',
+		container.querySelector( 'iframe' )?.setAttribute(
+			'title',
+			sprintf(
+				/* translators: 1: Current video number. 2: Total number of videos. */
+				__(
+					'YouTube playlist player: Video %1$d of %2$d',
 					'yt-playlist-player'
-				) }: ${ description }`
-			);
+				),
+				index + 1,
+				playlist.length
+			)
+		);
 		firstButton.disabled = index <= 0;
 		previousButton.disabled = index <= 0;
 		nextButton.disabled = index >= playlist.length - 1;
