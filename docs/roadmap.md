@@ -54,7 +54,7 @@ complete test suite.
 ## RM-004 – Extract a reusable WordPress plugin foundation
 
 **Scope:** development, operations\
-**Status:** in progress\
+**Status:** delivered\
 **Related idea:** [IDEA-001](ideas.md#idea-001)\
 **Issue:** [#22](https://github.com/quasipapa/youtube-player/issues/22)\
 **Milestone:** M7 – Reusable plugin foundation\
@@ -67,8 +67,9 @@ the source of truth for the generic base.
 The template and its skill are published as
 [wp-plugin-base](https://github.com/quasipapa/wp-plugin-base), and this plugin
 is built on it
-([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)). Reusable
-workflows are still open in issue #22.
+([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md)). The CI and
+release workflows are managed files of the base instead of reusable workflows
+([ADR 0012 of the base](https://github.com/quasipapa/wp-plugin-base/blob/main/template-docs/decisions/0012-managed-workflows.md)).
 
 <a id="rm-005"></a>
 ## RM-005 – Evaluate reusable specification and documentation workflows
