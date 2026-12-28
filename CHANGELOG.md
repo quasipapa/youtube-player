@@ -26,6 +26,8 @@ copies the current release into `readme.txt`.
 - The title of the player iframe is one translatable string with the video
   position, instead of two joined strings. Its English and German text is
   unchanged.
+- The PHPUnit metadata test compares `YTPP_VERSION` with the plugin header
+  instead of a literal, so a release no longer has to change the test.
 
 ## 0.2.1
 

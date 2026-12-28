@@ -12,12 +12,17 @@ use PHPUnit\Framework\TestCase;
  */
 final class Test_Plugin_Metadata extends TestCase {
 	/**
-	 * The plugin exposes its current version and filesystem locations.
+	 * The plugin exposes the version of its header and its filesystem locations.
 	 *
 	 * @return void
 	 */
 	public function test_plugin_defines_runtime_constants(): void {
-		$this->assertSame( '0.2.1', YTPP_VERSION );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read-only local plugin file.
+		$plugin = file_get_contents( YTPP_PLUGIN_DIR . 'yt-playlist-player.php' );
+
+		$this->assertIsString( $plugin );
+		$this->assertSame( 1, preg_match( '/^ \* Version:\s+(\d+\.\d+\.\d+\S*)$/m', $plugin, $header ) );
+		$this->assertSame( $header[1], YTPP_VERSION );
 		$this->assertSame(
 			'https://example.test/wp-content/plugins/yt-playlist-player/',
 			YTPP_PLUGIN_URL
