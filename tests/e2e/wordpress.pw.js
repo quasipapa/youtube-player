@@ -20,6 +20,9 @@ const iframeApiDouble = `
 
 async function openNewPost( page ) {
 	await page.goto( `${ baseURL }/wp-login.php` );
+	// WordPress focuses the username field 200 ms after the page loads. Filling
+	// in the password at that moment would put it into the username field.
+	await expect( page.locator( '#user_login' ) ).toBeFocused();
 	await page.locator( '#user_login' ).fill( 'admin' );
 	await page.locator( '#user_pass' ).fill( 'password' );
 	await Promise.all( [
