@@ -47,15 +47,20 @@ for documentation-only changes behind a stable required gate
 [ADR 0010](architecture/decisions/0010-verified-main-commits.md) added
 up-to-date pull requests and verified `main` commits.
 
+## Reusable plugin foundation
+
+[Issue #22](https://github.com/quasipapa/youtube-player/issues/22) extracted the
+reusable plugin foundation as
+[wp-plugin-base](https://github.com/quasipapa/wp-plugin-base)
+([RM-004](roadmap.md#rm-004)). The plugin is built on it since December 2026
+([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md));
+[v0.2.1 Alpha](https://github.com/quasipapa/youtube-player/releases/tag/v0.2.1)
+was the first release on it.
+
 ## Current work
 
 Roadmap- and idea-backed work that is still open:
 
-- [Issue #22](https://github.com/quasipapa/youtube-player/issues/22) extracts
-  the reusable plugin foundation ([RM-004](roadmap.md#rm-004)). It is published
-  as wp-plugin-base, and the plugin is built on it since December 2026
-  ([ADR 0014](architecture/decisions/0014-built-on-wp-plugin-base.md));
-  reusable workflows are still open.
 - [Issue #137](https://github.com/quasipapa/youtube-player/issues/137) decides
   whether to extract the documentation schema as a reusable template
   ([RM-005](roadmap.md#rm-005), [IDEA-001](ideas.md#idea-001)).
