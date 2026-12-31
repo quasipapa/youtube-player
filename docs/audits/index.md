@@ -27,6 +27,8 @@ compatibility and security process.
   alerts and `overrides` review on 30 November 2026, prerequisite for v0.2.0
 - [Dependency audit, December 2026](dependency-audit-2026-12.md) — remaining
   Dependabot alerts and `overrides` review on 20 December 2026
+- [Dependency audit, Dependabot alert 96](dependency-audit-alert-96.md) — `ws`
+  overrides below the `@php-wasm` packages on 31 December 2026
 - [Release audits](releases/index.md) — acceptance, open items and evidence for
   individual published versions
 
