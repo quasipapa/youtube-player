@@ -27,9 +27,12 @@ Open Dependabot pull requests are assessed and merged as
 [dependency updates](dependency-updates.md) describes
 ([ADR 0011](../architecture/decisions/0011-agent-processed-dependency-updates.md)).
 
-The plugin currently has no `overrides` entries of its own: all entries in
-`package.json` come from wp-plugin-base. [Overrides](maintenance.md#overrides)
-links to their reasons and says how to record an entry that the plugin adds.
+The plugin has two `overrides` entries of its own, for `ws` below
+`@php-wasm/node` and `@php-wasm/xdebug-bridge`; the
+[audit record](../audits/dependency-audit-alert-96.md) gives the reason and the
+removal criterion. All other entries in `package.json` come from
+wp-plugin-base. [Overrides](maintenance.md#overrides) links to their reasons and
+says how to record an entry that the plugin adds.
 
 The dependency audits for [issue #63](../audits/dependency-audit-63.md),
 [issue #147](../audits/dependency-audit-147.md) and
